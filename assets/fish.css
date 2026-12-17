@@ -1,0 +1,34 @@
+/* Fish processing line lab — scene styles */
+:root{ --fl-wall:#e6edf1; --fl-rib:#d8e1e7; --fl-disp:#13202b; --fl-disp-ink:#7ff0a8; }
+[data-theme="dark"]{ --fl-wall:#0f2234; --fl-rib:#13293e; --fl-disp:#050c13; --fl-disp-ink:#6ff0a0; }
+#scene.fishline{width:100%; height:auto; display:block; user-select:none; border-radius:10px}
+.fl-wall{fill:var(--fl-wall)}
+.fl-rib{fill:var(--fl-rib)}
+.fl-disp{fill:var(--fl-disp); stroke:#3b4a57; stroke-width:1}
+.fl-dtxt{fill:var(--fl-disp-ink); font-family:var(--mono); font-size:11px; font-weight:600; text-anchor:middle; dominant-baseline:central}
+.fl-tag{fill:var(--ink-soft); font-family:var(--mono); font-size:10.5px; font-weight:600; text-anchor:middle}
+.fl-onbody{fill:#24313c; font-family:var(--mono); font-size:10.5px; font-weight:600; text-anchor:middle}
+.fl-name{fill:var(--muted); font-family:var(--sans); font-size:10px; text-anchor:middle; letter-spacing:.04em}
+.fl-light{fill:#fff; font-family:var(--sans); font-size:10px; font-weight:700; text-anchor:middle; letter-spacing:.06em}
+#scene.nolabels .tl{display:none}
+.fishline .dev{cursor:pointer}
+.fishline .dev:hover{filter:drop-shadow(0 0 3px var(--brass))}
+.fishline .dev.sel{filter:drop-shadow(0 0 5px var(--brass)) drop-shadow(0 0 2px var(--brass))}
+.fishline .dev:focus{outline:none}
+.beam{stroke:#ff4d4d; stroke-width:1.6; stroke-dasharray:3 2; opacity:0}
+.fish path{stroke:#4d6170; stroke-width:.6}
+.fish .fw, .fish .fh{fill:url(#gFish)}
+.fish .fh{display:none}
+.fish.headed .fw, .fish.headed .feye{display:none}
+.fish.headed .fh{display:inline}
+.fish.frozen .fw, .fish.frozen .fh{fill:url(#gFrozen)}
+.fish .feye{fill:#1b2630}
+.fish .fmetal{fill:#e53935; stroke:#fff; stroke-width:.8; display:none}
+.xray .fish.metal .fmetal{display:inline}
+.fish .ftest{fill:#ff8c00; stroke:#7a4300; stroke-width:.6; display:none}
+.fish.test .ftest{display:inline}
+.tank-fish path{fill:#9fb4c3; opacity:.75}
+.stack-lamp{stroke:#222; stroke-width:.8}
+.blink{animation:flblink .8s steps(2,start) infinite}
+@keyframes flblink{50%{opacity:.2}}
+#labelBox .ro b{font-size:.9rem}

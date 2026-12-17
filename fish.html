@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fish Processing Line Lab — Maritime Labs</title>
+<meta name="description" content="Interactive simulator of a factory-trawler fish processing line: grading, heading and gutting, metal detection, IQF freezing, packing, ammonia refrigeration, PLC ladder logic, HACCP, machine guarding and Modbus cyber attacks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/labs.css">
+<link rel="stylesheet" href="assets/console.css">
+<link rel="stylesheet" href="assets/fish.css">
+</head>
+<body>
+<a class="skip" href="#simulator">Skip to simulator</a>
+
+<header class="topnav">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M8 6h8M5 12h14a7 7 0 0 1-14 0Z"/><circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/></svg>
+    Maritime Labs
+  </a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#learn">Learn</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#labs">Labs</a>
+    <a href="#quiz">Knowledge check</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#record">My record</a>
+  </nav>
+  <button class="icon-btn" type="button" data-theme-toggle>☾ Dark</button>
+</header>
+
+<main>
+<!-- ================= OVERVIEW ================= -->
+<section class="hero" id="overview">
+  <div class="hero-inner">
+    <span class="eyebrow">Lab 02 · Processing at sea · Food safety · OT security</span>
+    <h1>Fish Processing <em>Line</em></h1>
+    <p class="lead">Run the factory deck of a catcher-processor. Fish come up from the refrigerated seawater tanks and go through grading, heading and gutting, metal detection and the freezer before being packed for the hold. You run the line from the PLC and HMI, keep its food-safety checks honest and its machine guards working, handle an ammonia leak, and defend the network that ties it all together.</p>
+    <div class="actions">
+      <a class="btn brass" href="#simulator">Open the simulator</a>
+      <a class="btn ghost-light" href="#learn">Start with the reading</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="grid g2">
+    <div>
+      <span class="kicker">Learning objectives</span>
+      <h2>By the end of this lab you can…</h2>
+      <ul class="objectives prose">
+        <li>Describe how a factory trawler turns a haul into frozen, labelled cartons within hours.</li>
+        <li>Trace each fish past photo-eyes, a check-weigher, a metal detector and a core-temperature sensor.</li>
+        <li>Explain HACCP critical control points and why the metal detector is verified with test pieces.</li>
+        <li>Read the ladder logic for tracking, rejects, guarding and the ammonia shutdown.</li>
+        <li>Diagnose equipment faults from field, PLC, HMI and alarm evidence.</li>
+        <li>Explain how Modbus attacks and ransomware on a production server can stop or poison production.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="kicker">How to work through this lab</span>
+      <h2>Five stops</h2>
+      <div class="step-cards">
+        <a href="#learn"><b>1 · Learn</b><span>The reading. Each section has a button that sets up the simulator.</span></a>
+        <a href="#simulator"><b>2 · Explore</b><span>Click any machine or sensor to inspect it. Time is compressed.</span></a>
+        <a href="#labs"><b>3 · Labs</b><span>Seven guided labs. Checkpoints tick on their own when the simulator sees the task done.</span></a>
+        <a href="#quiz"><b>4 · Check</b><span>Twelve auto-graded questions.</span></a>
+        <a href="#record"><b>5 · Record</b><span>Your progress is saved in this browser. Print or download it.</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEARN ================= -->
+<section class="section" id="learn">
+  <header>
+    <span class="kicker">Learn</span>
+    <h2>A factory at sea</h2>
+    <p class="sub">Read a section, then press its button to set up the simulator.</p>
+  </header>
+  <div class="prose">
+
+    <h3>1 · What a catcher-processor does</h3>
+    <p>A <strong>catcher-processor</strong>, or factory trawler, catches fish and processes them on board. Many of the ships in the Bering Sea pollock and groundfish fleets are home-ported in Seattle. After a haul is brought aboard, the catch is held in <strong>refrigerated seawater (RSW) tanks</strong> at around 0–2 °C until the factory deck can process it. Products include headed-and-gutted fish, fillets and surimi. Most are frozen within hours of catch and stored in a freezer hold at about −25 °C until the ship offloads. Fish that are too small, damaged or rejected go to the on-board <strong>fishmeal plant</strong> instead of overboard.</p>
+    <p>The factory deck is a production line. Conveyors move single fish through machines and sensors, and a PLC decides what happens to each one. That makes it a good fit for an ICS lab.</p>
+    <button class="btn primary sm" type="button" data-try="startup">Try it: start the line →</button>
+
+    <h3>2 · The line at a glance</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tag</th><th>Equipment</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">T-101 · TT-101</td><td>RSW fish tank</td><td>Holds the catch in chilled seawater until it is processed.</td></tr>
+          <tr><td class="mono">CV-101</td><td>Infeed elevator</td><td>Lifts single fish out of the tank onto the line.</td></tr>
+          <tr><td class="mono">PE-201 · WT-201</td><td>Photo-eye and check-weigher</td><td>Detects each fish and weighs it on load cells.</td></tr>
+          <tr><td class="mono">DV-201</td><td>Grading gate</td><td>Diverts undersize fish (below SP_MIN_WT) down the chute to the fishmeal plant.</td></tr>
+          <tr><td class="mono">M-301 · ZS-301</td><td>Heading and gutting (H&amp;G) machine, guard switch</td><td>Saw blades remove the head and guts. The guard door switch must prove the door is closed before the blades can run.</td></tr>
+          <tr><td class="mono">MD-401</td><td>Metal detector</td><td>Finds hook fragments and wire. This is the physical-hazard critical control point (CCP).</td></tr>
+          <tr><td class="mono">RJ-401 · PE-402 · PT-401</td><td>Air-blast reject, reject-confirm eye, air pressure</td><td>Blows a flagged fish into the QA bin. PE-402 proves it landed there.</td></tr>
+          <tr><td class="mono">FZ-501 · TT-501</td><td>IQF tunnel freezer, air temperature</td><td>Blasts −35 °C air over the belt. Individually quick-frozen (IQF) fish freeze in minutes.</td></tr>
+          <tr><td class="mono">TT-502</td><td>Infrared core-temperature check</td><td>Measures each fish at the freezer exit. This is the freezing CCP.</td></tr>
+          <tr><td class="mono">C-501 · AT-501 · FAN-502</td><td>Ammonia compressor, NH₃ detector, emergency vent fan</td><td>The refrigeration plant and its leak protection.</td></tr>
+          <tr><td class="mono">WT-601 · LB-601</td><td>Carton scale and labeller</td><td>Fills each carton to SP_CASE, then prints a lot-code label from the production server.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3 · Following one fish: tracking and rejects</h3>
+    <p>The PLC never sees a fish directly between sensors. When MD-401 detects metal, the PLC <strong>tracks</strong> that fish by counting pulses from the conveyor <strong>encoder</strong> until it should be in front of the reject nozzle RJ-401, then fires a short air blast. A second photo-eye, PE-402, confirms that a fish dropped into the QA bin. If the encoder slips or the air pressure is low, the blast misses. That is why a good design always <strong>confirms</strong> the reject instead of trusting the timing.</p>
+    <button class="btn primary sm" type="button" data-try="tracking">Try it: watch the tracking rung →</button>
+
+    <h3>4 · Food safety: HACCP</h3>
+    <p>Seafood processors in the United States must run a <strong>HACCP</strong> plan under the FDA's seafood HACCP rule (21 CFR Part 123). Each <strong>critical control point (CCP)</strong> has a critical limit, monitoring, corrective actions, verification and records. This line has two:</p>
+    <ul>
+      <li><strong>Metal detection:</strong> every fish passes MD-401. <em>Verification</em> means sending a certified test piece through on a schedule. If the test piece is not rejected, every carton packed since the last good test must be held and re-checked.</li>
+      <li><strong>Freezing:</strong> TT-502 checks each fish's core temperature at the freezer exit against a critical limit (−18 °C in this lab). If fish come out warm, the PLC slows the line so each fish spends longer in the tunnel.</li>
+    </ul>
+    <div class="callout"><strong>Why a setpoint is a safety issue:</strong> if anyone can change SP_CORE or switch off the metal reject over the network, a cyber attack becomes a food-safety incident. In this lab, unsafe product that reaches the hold is counted as <em>Unsafe product shipped</em>.</div>
+    <button class="btn primary sm" type="button" data-try="mdtest">Try it: verify the metal detector →</button>
+
+    <h3>5 · Machine guarding</h3>
+    <p>The H&amp;G machine's blades are behind a guard door. A <strong>guard interlock switch</strong> (ZS-301) is wired into the PLC permissive and a safety relay: open the door and the blades stop. Interlock switches fail, and they get bypassed with tape, magnets or a jumper "just for this shift". A failed or bypassed guard switch is a classic cause of amputations in fish processing. Test guards at every start-up.</p>
+    <button class="btn primary sm" type="button" data-try="guard">Try it: test the guard →</button>
+
+    <h3>6 · Ammonia refrigeration</h3>
+    <p>Large freezing plants at sea and ashore often use <strong>ammonia (NH₃)</strong> as the refrigerant. It is efficient and cheap, but toxic. OSHA's permissible exposure limit is 50 ppm averaged over 8 hours, and NIOSH lists 300 ppm as immediately dangerous to life or health. A leak detector (AT-501) alarms at 25 ppm. At 150 ppm the PLC stops and isolates the compressor and starts the emergency vent fan. Many plants also fit a <strong>hardwired</strong> detector that starts the fan without the PLC.</p>
+    <button class="btn primary sm" type="button" data-try="nh3">Try it: ammonia leak drill →</button>
+
+    <h3>7 · The control system and the Purdue model</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Level</th><th>On this ship</th></tr></thead>
+        <tbody>
+          <tr><td>5 · Enterprise / shore</td><td>Company office, buyers, cold-storage partners, vendor support over VSAT</td></tr>
+          <tr><td>4 · Business network</td><td>Officers' PCs, e-mail, crew Wi-Fi</td></tr>
+          <tr><td>3.5 · DMZ</td><td>Firewall between the ship's IT and OT networks, plus the remote-access jump host</td></tr>
+          <tr><td>3 · Operations</td><td>Production / traceability server: lot codes, label data, yields, the HACCP records database</td></tr>
+          <tr><td>2 · Supervisory</td><td>Factory HMI (192.168.20.20), engineering workstation, refrigeration HMI</td></tr>
+          <tr><td>1 · Control</td><td>PLC-1 (192.168.20.10), safety relay for the E-stop and guards, hardwired NH₃ panel</td></tr>
+          <tr><td>0 · Process</td><td>Photo-eyes, load cells, metal detector, encoder, air valves, IR sensor, motors, NH₃ sensor</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8 · Cyber risk in food production</h3>
+    <p>Food producers are frequent ransomware targets because downtime is so costly. In June 2021, ransomware at the meat processor JBS halted plants in the United States, Canada and Australia, and the company paid an $11 million ransom. The PLCs on those lines were not encrypted. The plants stopped because production depended on IT systems for scheduling, traceability and labelling. In this lab the labeller needs a lot code from the Level 3 production server, so ransomware on that server stops the line unless you have a <strong>manual fallback</strong> and <strong>offline backups</strong>.</p>
+    <button class="btn primary sm" type="button" data-try="cyber">Try it: go to the attack lab →</button>
+  </div>
+</section>
+
+<!-- ================= SIMULATOR ================= -->
+<section class="section wide" id="simulator">
+  <header>
+    <span class="kicker">Simulator</span>
+    <h2>Factory deck · processing line 1</h2>
+    <p class="sub">Click any machine or sensor to inspect its tag, address and live value. The drawing shows what is really happening on the factory deck. The console readouts show what the HMI receives from PLC-1, and the two can differ.</p>
+  </header>
+
+  <div class="simbar panel no-print">
+    <div class="simbar-group">
+      <span class="lbl">Speed</span>
+      <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+        <button type="button" data-speed="0">Pause</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="labelsToggle" checked> Show tag labels</label>
+    <label class="check" title="Instructor view: marks fish carrying metal in red"><input type="checkbox" id="xrayToggle"> Show hidden defects</label>
+    <button class="btn sm" type="button" id="resetSim">Reset line</button>
+    <div class="clock"><span class="lbl">Ship time</span> <b id="simClock" class="mono">06:00</b></div>
+  </div>
+
+  <div class="panel scene-panel">
+    <svg id="scene" class="fishline" viewBox="0 0 1200 470" role="img" aria-label="Animated side view of the factory deck: RSW fish tank and infeed elevator, check-weigher with grading gate to the fishmeal chute, heading and gutting machine with guard door, metal detector and air-blast reject into a QA bin, ammonia tunnel freezer with compressor, infrared core-temperature check, and the carton packer and labeller feeding the freezer hold. PLC-1 and the OT switch stand at the left."></svg>
+    <div id="statusMsg" class="status" aria-live="polite"></div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="panel">
+      <h4>HMI · line state <span id="hmiComm" class="pill ok"><span class="dot"></span>PLC link OK</span></h4>
+      <div class="readouts" id="hmiStrip"></div>
+    </div>
+    <div class="panel">
+      <h4>Outcomes · what really happened</h4>
+      <div class="readouts" id="outcomes"></div>
+    </div>
+    <div class="panel" id="inspector" aria-live="polite">
+      <h4>Inspector</h4>
+      <p class="muted">Click a machine or sensor in the drawing.</p>
+    </div>
+  </div>
+
+  <div class="panel operator" style="margin-top:16px">
+    <h4>Operator station</h4>
+    <div class="op-grid">
+      <div class="op-col">
+        <div class="pb-row">
+          <button class="btn go" type="button" id="btnStart">START</button>
+          <button class="btn stop" type="button" id="btnStop">STOP</button>
+          <button class="btn" type="button" id="btnReset">RESET</button>
+          <button class="estop" type="button" id="btnEstop" aria-pressed="false">E-STOP</button>
+        </div>
+        <label class="field">Line speed SPEED <b><span id="spSpeedVal">80</span> %</b>
+          <input type="range" id="spSpeed" min="40" max="100" step="5" value="80"></label>
+        <span class="lbl">On the factory deck</span>
+        <div class="row wrap">
+          <button class="btn sm" type="button" id="btnWand">Insert MD test piece</button>
+          <button class="btn sm" type="button" id="btnGuard">Open H&amp;G guard door</button>
+          <button class="btn sm" type="button" id="btnHaul">Haul back (+600 fish)</button>
+        </div>
+      </div>
+      <div class="op-col">
+        <div class="grid g2" style="gap:8px">
+          <label class="field">Min. weight SP_MIN_WT (kg)<input type="number" id="spMinWt" min="0.4" max="1.0" step="0.05"></label>
+          <label class="field">Core limit SP_CORE (°C)<input type="number" id="spCore" min="-25" max="-15" step="1"></label>
+          <label class="field">Freezer air SP_AIR (°C)<input type="number" id="spAir" min="-40" max="-28" step="1"></label>
+          <label class="field">Carton SP_CASE (kg)<input type="number" id="spCase" min="5" max="20" step="1"></label>
+        </div>
+        <details class="eng">
+          <summary>Engineer settings: CCP and interlock bypass</summary>
+          <label class="check"><input type="checkbox" id="mdRejectEn" checked> Metal reject enabled (MD_REJECT_EN)</label>
+          <label class="check"><input type="checkbox" id="freezeIntlk" checked> Freeze-time auto-slow enabled (INTLK_FREEZE_EN)</label>
+          <p class="muted small">Disabling a CCP control raises a standing alarm. On a real vessel it needs QA sign-off and a written corrective action.</p>
+        </details>
+      </div>
+      <div class="op-col">
+        <span class="lbl">Labeller LB-601</span>
+        <div class="readouts" id="labelBox"></div>
+        <label class="check"><input type="checkbox" id="fallbackLabels"> Use pre-printed fallback lot labels (manual traceability log)</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px" id="consoleTabs">
+    <div class="tabs" role="tablist">
+      <button role="tab" type="button" data-tab="tab-ladder">Ladder logic</button>
+      <button role="tab" type="button" data-tab="tab-io">I/O &amp; Modbus map</button>
+      <button role="tab" type="button" data-tab="tab-alarms">Alarms &amp; events <span class="badge" id="alarmBadge" hidden>0</span></button>
+      <button role="tab" type="button" data-tab="tab-trends">Trends</button>
+      <button role="tab" type="button" data-tab="tab-lab">Fault &amp; attack lab</button>
+    </div>
+
+    <div role="tabpanel" id="tab-ladder">
+      <p class="muted small">PLC-1 program, online view. A contact turns green when it passes power, and a rung's coil lights when the whole rung is true. <span class="mono">[ ]</span> normally open · <span class="mono">[/]</span> normally closed · <span class="mono">( )</span> coil · <span class="mono">(L)/(U)</span> latch/unlatch.</p>
+      <div id="ladder" class="ladder"></div>
+    </div>
+
+    <div role="tabpanel" id="tab-io" hidden>
+      <p class="muted small">Live values are read from PLC-1 (192.168.20.10, Modbus unit 1). Coils and holding registers can be written by anyone who can reach port 502.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Modbus</th><th>Tag</th><th>Type</th><th>Live value</th><th>Description</th></tr></thead>
+        <tbody id="ioTable"></tbody>
+      </table></div>
+    </div>
+
+    <div role="tabpanel" id="tab-alarms" hidden>
+      <div class="grid g2">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h4 style="margin:0">Alarm summary (ISA-18.2)</h4>
+            <button class="btn sm" type="button" id="ackAll">Acknowledge all</button>
+          </div>
+          <div class="table-wrap"><table class="alarms">
+            <thead><tr><th>Time</th><th>Tag</th><th>Message</th><th>Prio</th><th>State</th><th></th></tr></thead>
+            <tbody id="alarmTable"></tbody>
+          </table></div>
+          <p class="muted small">Flashing = active and unacknowledged · solid = active and acknowledged · faded = cleared but still unacknowledged.</p>
+        </div>
+        <div>
+          <h4>Event log and HACCP records</h4>
+          <ol id="eventLog" class="eventlog"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="tab-trends" hidden>
+      <p class="muted small">HMI historian, last 2 minutes. These values come through the HMI.</p>
+      <div class="grid g3">
+        <figure class="trend"><figcaption>Freezer: air and core temperature (°C)</figcaption><canvas id="trendFreeze" height="180"></canvas><div class="tlegend" id="lgFreeze"></div></figure>
+        <figure class="trend"><figcaption>Throughput and rejects</figcaption><canvas id="trendRate" height="180"></canvas><div class="tlegend" id="lgRate"></div></figure>
+        <figure class="trend"><figcaption>Ammonia AT-501 (ppm)</figcaption><canvas id="trendNh3" height="180"></canvas><div class="tlegend" id="lgNh3"></div></figure>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="tab-lab" hidden>
+      <div class="grid g2">
+        <div>
+          <h3>Equipment faults</h3>
+          <p class="muted small">Inject a field failure, then diagnose it using the drawing, the ladder, the I/O table, the alarms and the trends.</p>
+          <div id="faultList" class="fault-list"></div>
+          <button class="btn sm" type="button" id="clearFaults">Clear all faults</button>
+
+          <h3 style="margin-top:22px">Mystery fault challenge</h3>
+          <p class="muted small">Injects one random fault or insider attack without telling you which. Run production, gather evidence, then submit your diagnosis.</p>
+          <div class="row wrap">
+            <button class="btn primary sm" type="button" id="mysteryBtn">Inject mystery fault</button>
+            <select id="mysteryGuess" aria-label="Your diagnosis"></select>
+            <button class="btn sm" type="button" id="mysterySubmit">Submit diagnosis</button>
+          </div>
+          <p id="mysteryResult" class="small" aria-live="polite"></p>
+        </div>
+        <div>
+          <h3>Cyber attacks on the factory network</h3>
+          <svg id="netDiagram" viewBox="0 0 520 210" role="img" aria-label="Network diagram: shore and VSAT, crew network, firewall, OT switch, production server, HMI, engineering workstation and PLC-1"></svg>
+          <label class="field">Attacker foothold
+            <select id="attackOrigin">
+              <option value="crew">Crew Wi-Fi laptop · 10.20.0.66 (business network)</option>
+              <option value="vendor">Vendor remote session · 192.168.20.99 (inside OT)</option>
+              <option value="hmi">Compromised factory HMI · 192.168.20.20</option>
+            </select>
+          </label>
+          <div id="attackList" class="attack-list"></div>
+          <h4 style="margin-top:14px">Defenses</h4>
+          <div id="defenseList" class="defense-list"></div>
+          <div class="row wrap" style="margin-top:10px">
+            <button class="btn sm" type="button" id="restoreBtn">Restore PLC from known-good backup</button>
+            <button class="btn sm" type="button" id="restoreMes">Restore production server</button>
+            <button class="btn sm" type="button" id="stopAttacks">Evict attacker (stop all attacks)</button>
+          </div>
+        </div>
+      </div>
+      <h4 style="margin-top:18px">Traffic to PLC-1 and the production server (writes and attacks)</h4>
+      <div class="table-wrap" style="max-height:240px;overflow:auto"><table>
+        <thead><tr><th>Time</th><th>Source</th><th>Function</th><th>Target</th><th>Value</th><th>Result</th></tr></thead>
+        <tbody id="modbusLog"></tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LABS ================= -->
+<section class="section" id="labs">
+  <header>
+    <span class="kicker">Labs</span>
+    <h2>Guided exercises</h2>
+    <p class="sub">Checkpoints tick on their own when the simulator sees the task done. Notes are saved with your record.</p>
+  </header>
+
+  <div class="lab">
+    <h3>Lab 1 · Start-up and a clean production run</h3>
+    <ol>
+      <li>Press START. Before the line runs, notice that PLC-1 checks the freezer is cold, the guard is closed and the ammonia level is normal.</li>
+      <li>Watch one fish all the way through: weighed, graded, headed, scanned, frozen and packed.</li>
+      <li>Pack at least five cartons.</li>
+    </ol>
+    <div class="checkpoint" data-check="c1a"><span class="tick">✓</span>Five cartons packed to the hold</div>
+    <div class="checkpoint" data-check="c1b"><span class="tick">✓</span>No unsafe product shipped since the last reset</div>
+    <textarea data-note="L1" placeholder="What fraction of the catch went to fishmeal, and why?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 2 · Verify the metal detector (HACCP)</h3>
+    <ol>
+      <li>With the line running, press <em>Insert MD test piece</em>. The orange marker shows the test piece. Watch it get rejected and confirmed.</li>
+      <li>Inject <em>Metal detector sensitivity drift</em> and test again.</li>
+    </ol>
+    <div class="checkpoint" data-check="c2a"><span class="tick">✓</span>Test piece rejected and confirmed (verification passed)</div>
+    <div class="checkpoint" data-check="c2b"><span class="tick">✓</span>Verification failure detected (XA-403)</div>
+    <textarea data-note="L2" placeholder="Which cartons must QA hold after a failed verification? Why test on a schedule instead of trusting the detector?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 3 · Freezing CCP under pressure</h3>
+    <ol>
+      <li>Inject <em>Freezer compressor capacity loss</em> and set line speed to 100%.</li>
+      <li>Watch TT-501 and TT-502 on the trends. What does PLC-1 do to protect the critical limit?</li>
+    </ol>
+    <div class="checkpoint" data-check="c3a"><span class="tick">✓</span>Freeze-time auto-slow took control of line speed</div>
+    <div class="checkpoint" data-check="c3b"><span class="tick">✓</span>Under-frozen product alarm TAH-502 acknowledged</div>
+    <textarea data-note="L3" placeholder="What is the trade-off between throughput and food safety here? What would you write as the corrective action?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 4 · Test the guard</h3>
+    <ol>
+      <li>With the line running, open the H&amp;G guard door. What happens?</li>
+      <li>Close it and RESET. Then inject <em>Guard switch ZS-301 failed closed</em>, restart, and open the door again. Use E-STOP.</li>
+    </ol>
+    <div class="checkpoint" data-check="c4a"><span class="tick">✓</span>Line tripped on guard open</div>
+    <div class="checkpoint" data-check="c4b"><span class="tick">✓</span>Found the failed guard switch: blades ran with the door open</div>
+    <textarea data-note="L4" placeholder="Why must guard switches be tested at every start-up? Why is a dual-channel safety relay better than one PLC input?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 5 · Ammonia leak drill</h3>
+    <ol>
+      <li>Inject <em>Ammonia leak at compressor C-501</em>. Watch AT-501 climb through the alarm limits.</li>
+      <li>Acknowledge the alarms. Once the vent has cleared the air, clear the fault and restart.</li>
+    </ol>
+    <div class="checkpoint" data-check="c5a"><span class="tick">✓</span>PLC tripped the compressor and started the vent fan (NH₃ high-high)</div>
+    <div class="checkpoint" data-check="c5b"><span class="tick">✓</span>AAHH-501 acknowledged</div>
+    <textarea data-note="L5" placeholder="Why does a hardwired detector matter if the PLC already trips at 150 ppm?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 6 · Attack, defend, recover</h3>
+    <ol>
+      <li>With no defenses, launch <em>Spoil the cold chain</em> from the crew laptop while the line runs. Watch the Outcomes panel.</li>
+      <li>Restore the PLC from backup, enable a defense and try again.</li>
+      <li>Launch <em>Ransomware on the production server</em>. Keep packing using the fallback labels.</li>
+    </ol>
+    <div class="checkpoint" data-check="c6a"><span class="tick">✓</span>An attack write was accepted by PLC-1</div>
+    <div class="checkpoint" data-check="c6b"><span class="tick">✓</span>An attack was blocked by a defense</div>
+    <div class="checkpoint" data-check="c6c"><span class="tick">✓</span>PLC restored from the known-good backup</div>
+    <div class="checkpoint" data-check="c6d"><span class="tick">✓</span>Kept packing on fallback labels during the server outage</div>
+    <textarea data-note="L6" placeholder="Which defense stops which attack? What does the manual fallback cost you in traceability?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 7 · Mystery fault</h3>
+    <ol>
+      <li>Reset the line, then press <em>Inject mystery fault</em>.</li>
+      <li>Run production, test the metal detector, open the guard and compare the drawing with the HMI, alarms, ladder and trends.</li>
+      <li>Submit your diagnosis.</li>
+    </ol>
+    <div class="checkpoint" data-check="c7a"><span class="tick">✓</span>Mystery fault diagnosed correctly</div>
+    <textarea data-note="L7" placeholder="What evidence pointed you to the answer?"></textarea>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="section" id="quiz">
+  <header>
+    <span class="kicker">Knowledge check</span>
+    <h2>Check your understanding</h2>
+    <p class="sub">A score of 80% or more ticks the knowledge-check box in your record.</p>
+  </header>
+  <div id="quizBox" class="prose"></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section class="section" id="glossary">
+  <header>
+    <span class="kicker">Glossary</span>
+    <h2>Terms</h2>
+    <p class="sub">Click a card to flip it.</p>
+  </header>
+  <div id="glossaryGrid" class="flip-grid"></div>
+</section>
+
+<!-- ================= RECORD ================= -->
+<section class="section" id="record">
+  <header>
+    <span class="kicker">My record</span>
+    <h2>Lab record</h2>
+    <p class="sub">Saved automatically in this browser. Download a copy to move between computers, or print it to hand in.</p>
+  </header>
+  <div class="grid g2">
+    <div class="panel">
+      <div class="grid g2">
+        <label class="field">Name<input type="text" id="recName" autocomplete="name"></label>
+        <label class="field">Course and section<input type="text" id="recCourse"></label>
+        <label class="field">Instructor<input type="text" id="recInstructor"></label>
+        <label class="field">Date started<input type="date" id="recDate"></label>
+      </div>
+      <div style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between"><b>Progress</b><span id="progressText">0 / 0</span></div>
+        <div class="progress" style="margin-top:6px"><span id="progressBar"></span></div>
+      </div>
+      <div class="row wrap no-print" style="margin-top:16px">
+        <button class="btn primary sm" type="button" id="btnSaveFile">Download record</button>
+        <label class="btn sm" for="fileLoad">Load record…</label>
+        <input type="file" id="fileLoad" accept="application/json" hidden>
+        <button class="btn sm" type="button" id="btnPrint">Print lab record</button>
+        <button class="btn sm" type="button" id="btnClear">Clear my work</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h4>Checkpoints</h4>
+      <ul id="recSummary" class="rec-summary"></ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="inner">
+    <span>Maritime Labs · <a href="./">All labs</a> · <a href="https://clarkngo.github.io/maritime/">Maritime hub</a></span>
+    <span>A teaching simulator. Process values, limits and the HACCP plan are illustrative, not regulatory guidance.</span>
+  </div>
+</footer>
+
+<script src="assets/labs.js"></script>
+<script src="assets/fish.js"></script>
+</body>
+</html>

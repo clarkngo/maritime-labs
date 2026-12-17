@@ -1,4 +1,4 @@
-/* Ballast lab — page-specific styles */
+/* Shared control-console styles for all labs: scene, readouts, operator station, ladder, alarms, trends, fault & attack lab */
 .section.wide{max-width:1400px}
 .muted{color:var(--muted)}
 .small{font-size:.82rem}

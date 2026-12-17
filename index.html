@@ -103,12 +103,17 @@
     power:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
     reefer:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M12 8v8M8.5 10l7 4M15.5 10l-7 4"/>',
     nav:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+    fish:'<path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0Z"/><path d="m17 12 4-3v6l-4-3Z"/><circle cx="8" cy="11" r=".8" fill="currentColor"/>',
   };
   const LABS=[
     {title:'Ballast Water Control', href:'ballast.html', icon:'ballast', status:'available', isNew:true,
       subjects:['Ship systems','Stability','OT security','Environmental compliance'],
       desc:'Four tanks, a ballast pump, a UV treatment system and a PLC. Manage heel, trim and draft, meet the D-2 standard, and defend the Modbus network.',
       keywords:'ballast bwts uv plc hmi modbus ladder heel trim draft stability d-2 bwm interlock'},
+    {title:'Fish Processing Line', href:'fish.html', icon:'fish', status:'available', isNew:true,
+      subjects:['Processing at sea','Food safety','Machine safety','OT security'],
+      desc:'The factory deck of a catcher-processor: weighing, heading and gutting, metal detection, IQF freezing and packing. Keep the HACCP checks and machine guards working, handle an ammonia leak, and survive ransomware.',
+      keywords:'fish processing factory trawler catcher processor haccp metal detector freezer iqf ammonia guard interlock conveyor plc ladder modbus ransomware lot code traceability'},
     {title:'Engine Cooling Systems', icon:'cooling', status:'soon', subjects:['Marine engineering','Ship systems'],
       desc:'Seawater and jacket-water circuits, the central cooler and the thermostatic valve. A cutaway simulator with load and sea-temperature controls and heat-exchanger fouling faults.',
       keywords:'engine cooling jacket water central cooler heat exchanger thermostatic sea chest'},
