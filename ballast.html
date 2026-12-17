@@ -198,6 +198,7 @@
   </div>
 
   <div class="sim-grid">
+    <div class="main-col">
     <div class="panel scene-panel">
       <svg id="scene" viewBox="0 0 1000 400" role="img" aria-label="Plan view of the ship's ballast system: aft peak tank at the stern, pump room with sea chest, ballast pump, UV treatment unit and overboard valve, number 1 port and starboard wing tanks amidships, and the fore peak tank at the bow, all joined by a ballast main."></svg>
       <div class="legend">
@@ -208,6 +209,51 @@
         <span><i class="sw vmid"></i>Valve travelling / disagree</span>
       </div>
       <div id="statusMsg" class="status" aria-live="polite"></div>
+    </div>
+      <div class="panel operator" style="margin-top:16px">
+        <h4>Operator station</h4>
+        <div class="op-grid">
+          <div class="op-col">
+            <div class="pb-row">
+              <button class="btn go" type="button" id="btnStart">START</button>
+              <button class="btn stop" type="button" id="btnStop">STOP</button>
+              <button class="btn" type="button" id="btnReset">RESET</button>
+              <button class="estop" type="button" id="btnEstop" aria-pressed="false">E-STOP</button>
+            </div>
+            <div class="row"><span class="lbl">Mode</span>
+              <div class="seg" id="modeSeg"><button type="button" data-mode="auto" aria-pressed="true">Auto</button><button type="button" data-mode="manual">Manual</button></div>
+            </div>
+            <div class="row"><span class="lbl">Operation</span>
+              <div class="seg" id="opSeg"><button type="button" data-op="ballast" aria-pressed="true">Ballast</button><button type="button" data-op="deballast">Deballast</button></div>
+            </div>
+            <div class="row"><span class="lbl">Tanks</span>
+              <div id="tankSel" class="tank-sel"></div>
+            </div>
+          </div>
+          <div class="op-col">
+            <label class="field">Target level SP_LEVEL <b><span id="spLevelVal">60</span> %</b>
+              <input type="range" id="spLevel" min="0" max="95" step="1" value="60"></label>
+            <label class="field">Pump speed SPEED <b><span id="spSpeedVal">80</span> %</b>
+              <input type="range" id="spSpeed" min="30" max="100" step="5" value="80"></label>
+            <div class="grid g3" style="gap:8px">
+              <label class="field">SP_HH %<input type="number" id="spHH" min="80" max="98" step="1"></label>
+              <label class="field">Heel trip °<input type="number" id="spHeelTrip" min="3" max="8" step="0.5"></label>
+              <label class="field">UV min %<input type="number" id="spUvMin" min="50" max="90" step="5"></label>
+            </div>
+            <details class="eng">
+              <summary>Engineer settings: interlock bypass</summary>
+              <label class="check"><input type="checkbox" id="intlkHeel" checked> Heel trip interlock enabled (INTLK_HEEL_EN)</label>
+              <label class="check"><input type="checkbox" id="intlkBwts" checked> BWTS interlock enabled (INTLK_BWTS_EN)</label>
+              <p class="muted small">Bypassing an interlock raises a standing alarm. On a real ship this needs a permit and the chief engineer's sign-off.</p>
+            </details>
+          </div>
+          <div class="op-col">
+            <span class="lbl">Manual commands <small class="muted">(Manual mode only)</small></span>
+            <div id="manualPanel" class="man-grid"></div>
+            <button class="btn sm" type="button" id="manUv">UV-101 lamps: OFF</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="side">
       <div class="panel">
@@ -229,51 +275,6 @@
     <div class="panel">
       <h4>Outcomes · what really happened (not visible to the HMI)</h4>
       <div class="readouts" id="outcomes"></div>
-    </div>
-  </div>
-
-  <div class="panel operator" style="margin-top:16px">
-    <h4>Operator station</h4>
-    <div class="op-grid">
-      <div class="op-col">
-        <div class="pb-row">
-          <button class="btn go" type="button" id="btnStart">START</button>
-          <button class="btn stop" type="button" id="btnStop">STOP</button>
-          <button class="btn" type="button" id="btnReset">RESET</button>
-          <button class="estop" type="button" id="btnEstop" aria-pressed="false">E-STOP</button>
-        </div>
-        <div class="row"><span class="lbl">Mode</span>
-          <div class="seg" id="modeSeg"><button type="button" data-mode="auto" aria-pressed="true">Auto</button><button type="button" data-mode="manual">Manual</button></div>
-        </div>
-        <div class="row"><span class="lbl">Operation</span>
-          <div class="seg" id="opSeg"><button type="button" data-op="ballast" aria-pressed="true">Ballast</button><button type="button" data-op="deballast">Deballast</button></div>
-        </div>
-        <div class="row"><span class="lbl">Tanks</span>
-          <div id="tankSel" class="tank-sel"></div>
-        </div>
-      </div>
-      <div class="op-col">
-        <label class="field">Target level SP_LEVEL <b><span id="spLevelVal">60</span> %</b>
-          <input type="range" id="spLevel" min="0" max="95" step="1" value="60"></label>
-        <label class="field">Pump speed SPEED <b><span id="spSpeedVal">80</span> %</b>
-          <input type="range" id="spSpeed" min="30" max="100" step="5" value="80"></label>
-        <div class="grid g3" style="gap:8px">
-          <label class="field">SP_HH %<input type="number" id="spHH" min="80" max="98" step="1"></label>
-          <label class="field">Heel trip °<input type="number" id="spHeelTrip" min="3" max="8" step="0.5"></label>
-          <label class="field">UV min %<input type="number" id="spUvMin" min="50" max="90" step="5"></label>
-        </div>
-        <details class="eng">
-          <summary>Engineer settings: interlock bypass</summary>
-          <label class="check"><input type="checkbox" id="intlkHeel" checked> Heel trip interlock enabled (INTLK_HEEL_EN)</label>
-          <label class="check"><input type="checkbox" id="intlkBwts" checked> BWTS interlock enabled (INTLK_BWTS_EN)</label>
-          <p class="muted small">Bypassing an interlock raises a standing alarm. On a real ship this needs a permit and the chief engineer's sign-off.</p>
-        </details>
-      </div>
-      <div class="op-col">
-        <span class="lbl">Manual commands <small class="muted">(Manual mode only)</small></span>
-        <div id="manualPanel" class="man-grid"></div>
-        <button class="btn sm" type="button" id="manUv">UV-101 lamps: OFF</button>
-      </div>
     </div>
   </div>
 

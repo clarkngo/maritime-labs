@@ -178,21 +178,6 @@
     <div id="statusMsg" class="status" aria-live="polite"></div>
   </div>
 
-  <div class="grid g3" style="margin-top:16px">
-    <div class="panel">
-      <h4>HMI · line state <span id="hmiComm" class="pill ok"><span class="dot"></span>PLC link OK</span></h4>
-      <div class="readouts" id="hmiStrip"></div>
-    </div>
-    <div class="panel">
-      <h4>Outcomes · what really happened</h4>
-      <div class="readouts" id="outcomes"></div>
-    </div>
-    <div class="panel" id="inspector" aria-live="polite">
-      <h4>Inspector</h4>
-      <p class="muted">Click a machine or sensor in the drawing.</p>
-    </div>
-  </div>
-
   <div class="panel operator" style="margin-top:16px">
     <h4>Operator station</h4>
     <div class="op-grid">
@@ -231,6 +216,21 @@
         <div class="readouts" id="labelBox"></div>
         <label class="check"><input type="checkbox" id="fallbackLabels"> Use pre-printed fallback lot labels (manual traceability log)</label>
       </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="panel">
+      <h4>HMI · line state <span id="hmiComm" class="pill ok"><span class="dot"></span>PLC link OK</span></h4>
+      <div class="readouts" id="hmiStrip"></div>
+    </div>
+    <div class="panel">
+      <h4>Outcomes · what really happened</h4>
+      <div class="readouts" id="outcomes"></div>
+    </div>
+    <div class="panel" id="inspector" aria-live="polite">
+      <h4>Inspector</h4>
+      <p class="muted">Click a machine or sensor in the drawing.</p>
     </div>
   </div>
 

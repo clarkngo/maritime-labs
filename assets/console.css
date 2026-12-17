@@ -12,6 +12,7 @@
 .simbar .clock b{font-size:1.1rem}
 
 .sim-grid{display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; align-items:start}
+.main-col{min-width:0}
 @media (max-width:1100px){ .sim-grid{grid-template-columns:1fr} }
 .side{display:flex; flex-direction:column; gap:16px}
 .scene-panel{padding:10px}
