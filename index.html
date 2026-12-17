@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maritime Labs — interactive ship systems simulators</title>
+<meta name="description" content="Interactive simulators for ship systems and maritime OT security: ballast control, engine cooling, steering gear, power management and more.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%93%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/labs.css">
+<style>
+  .search-row{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:26px}
+  .search{flex:1; min-width:240px; position:relative}
+  .search input{width:100%; padding:12px 16px 12px 40px; border-radius:12px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#fff; font-size:1rem}
+  .search input::placeholder{color:rgba(238,246,247,.55)}
+  .search svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:rgba(238,246,247,.6)}
+  .search kbd{position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:.75rem; color:rgba(238,246,247,.6); border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:1px 6px}
+  .hero .check{color:rgba(238,246,247,.8)}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px}
+  .chip{border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:6px 14px; cursor:pointer; font-size:.86rem; color:var(--ink-soft)}
+  .chip[aria-pressed="true"]{background:var(--teal-600); border-color:var(--teal-600); color:#fff}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px}
+  .lab-card{position:relative; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; text-decoration:none; color:var(--ink);
+    transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s}
+  a.lab-card:hover{transform:translateY(-5px); box-shadow:var(--shadow); border-color:var(--accent-2)}
+  .lab-card .ico{width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--navy-800),var(--teal-600)); margin-bottom:16px}
+  .lab-card .ico svg{width:24px; height:24px; stroke:var(--brass-light); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+  .lab-card h3{font-size:1.22rem; margin-bottom:8px}
+  .lab-card p{color:var(--ink-soft); font-size:.94rem; margin:0 0 14px; flex:1}
+  .lab-card .tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px}
+  .lab-card .cta{font-weight:600; color:var(--accent); font-size:.9rem}
+  .lab-card.soon{opacity:.72}
+  .lab-card.soon .cta{color:var(--muted)}
+  .badge-new{position:absolute; top:18px; right:18px; background:var(--brass); color:var(--navy-950); font-size:.7rem; font-weight:700; letter-spacing:.08em; padding:3px 9px; border-radius:999px}
+  .features{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:8px}
+  .features div{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px}
+  .features b{font-family:var(--serif); font-size:1.05rem; display:block; margin-bottom:6px}
+  .features span{color:var(--ink-soft); font-size:.9rem}
+  .empty{color:var(--muted); padding:20px 0}
+</style>
+</head>
+<body>
+<header class="topnav">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M8 6h8M5 12h14a7 7 0 0 1-14 0Z"/><circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/></svg>
+    Maritime Labs
+  </a>
+  <nav aria-label="Sections"><a href="#labs">Labs</a><a href="#how">How the labs work</a><a href="https://clarkngo.github.io/maritime/">Maritime hub ↗</a></nav>
+  <button class="icon-btn" type="button" data-theme-toggle>☾ Dark</button>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Interactive simulators · ship systems · OT security</span>
+    <h1>Maritime <em>Labs</em></h1>
+    <p class="lead">Hands-on simulators of shipboard systems. Run the equipment from a real-style control console, watch the physics respond, inject failures, then attack and defend the control network.</p>
+    <div class="search-row">
+      <label class="search"><span class="skip">Search labs</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="Search labs (ballast, PLC, Modbus…)" autocomplete="off"><kbd>/</kbd>
+      </label>
+      <label class="check"><input type="checkbox" id="availOnly"> Available now only</label>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="labs">
+  <header><span class="kicker">Browse by subject</span><h2>Labs</h2></header>
+  <div class="chips" id="chips" role="group" aria-label="Filter by subject"></div>
+  <div class="cards" id="cards"></div>
+  <p class="empty" id="empty" hidden>No labs match that search.</p>
+</section>
+
+<section class="section" id="how">
+  <header><span class="kicker">How the labs work</span><h2>Every lab follows the same five stops</h2></header>
+  <div class="features">
+    <div><b>Learn</b><span>A short reading on the system, the regulations and the control architecture. Each section loads a matching scenario.</span></div>
+    <div><b>Simulate</b><span>A clickable plant drawing, PLC ladder logic, I/O and Modbus map, ISA-18.2 alarms and historian trends.</span></div>
+    <div><b>Break it</b><span>Inject equipment faults, or take the mystery-fault challenge and diagnose it from the evidence.</span></div>
+    <div><b>Attack &amp; defend</b><span>Launch Modbus attacks from different footholds and see which defenses stop each one.</span></div>
+    <div><b>Record</b><span>Checkpoints tick on their own. Progress, notes and quiz scores save in your browser and print as a lab record.</span></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="inner">
+    <span>Maritime Labs · part of <a href="https://clarkngo.github.io/maritime/">Maritime</a> · <a href="https://clarkngo.github.io/">clarkngo.github.io</a></span>
+    <span>Teaching simulators. Not for navigation or operational use.</span>
+  </div>
+</footer>
+
+<script src="assets/labs.js"></script>
+<script>
+(function(){
+  const ICONS={
+    ballast:'<path d="M3 15h18M5 15l1.5 5h11L19 15M8 15V9h8v6M12 4v5"/><path d="M9 12h6"/>',
+    cooling:'<path d="M12 3v18M5 7l14 10M19 7 5 17"/><circle cx="12" cy="12" r="3"/>',
+    steering:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6M12 14v6M4 12h6M14 12h6"/>',
+    power:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+    reefer:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M12 8v8M8.5 10l7 4M15.5 10l-7 4"/>',
+    nav:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+  };
+  const LABS=[
+    {title:'Ballast Water Control', href:'ballast.html', icon:'ballast', status:'available', isNew:true,
+      subjects:['Ship systems','Stability','OT security','Environmental compliance'],
+      desc:'Four tanks, a ballast pump, a UV treatment system and a PLC. Manage heel, trim and draft, meet the D-2 standard, and defend the Modbus network.',
+      keywords:'ballast bwts uv plc hmi modbus ladder heel trim draft stability d-2 bwm interlock'},
+    {title:'Engine Cooling Systems', icon:'cooling', status:'soon', subjects:['Marine engineering','Ship systems'],
+      desc:'Seawater and jacket-water circuits, the central cooler and the thermostatic valve. A cutaway simulator with load and sea-temperature controls and heat-exchanger fouling faults.',
+      keywords:'engine cooling jacket water central cooler heat exchanger thermostatic sea chest'},
+    {title:'Steering Gear', icon:'steering', status:'planned', subjects:['Ship systems','OT security'],
+      desc:'Electro-hydraulic rams, follow-up and non-follow-up control, autopilot commands and rudder-angle feedback, plus failure drills.',
+      keywords:'steering rudder hydraulic autopilot solas drill'},
+    {title:'Power Management & Generator Sync', icon:'power', status:'planned', subjects:['Electrical','Ship systems','OT security'],
+      desc:'Diesel generators, synchronising, load sharing, preferential tripping and blackout recovery, all under a PMS controller.',
+      keywords:'generator synchronising load sharing blackout pms switchboard electrical'},
+    {title:'Reefer Container Monitoring', icon:'reefer', status:'planned', subjects:['Refrigeration','Cargo'],
+      desc:'The refrigeration cycle in a reefer container, with set-point control, remote monitoring and spoiled-cargo scenarios.',
+      keywords:'reefer refrigeration container cargo compressor remote monitoring'},
+    {title:'Bridge Navigation Network', icon:'nav', status:'planned', subjects:['Navigation','OT security'],
+      desc:'GNSS, AIS, ECDIS and NMEA sentences on a bridge network. Spoofing, integrity checks and cross-checking sensors.',
+      keywords:'ecdis ais gnss gps nmea spoofing bridge navigation'},
+  ];
+  const STATUS={available:'Open the lab →', soon:'Coming soon', planned:'Planned'};
+  const subjects=['All',...[...new Set(LABS.flatMap(l=>l.subjects))].sort()];
+  let subject=(location.hash.match(/^#subject=(.+)$/)||[])[1]; subject=subject? decodeURIComponent(subject) : 'All';
+  const q=document.getElementById('q'), avail=document.getElementById('availOnly');
+  const chips=document.getElementById('chips'), cards=document.getElementById('cards'), empty=document.getElementById('empty');
+  const esc=s=>Labs.esc(s);
+  function render(){
+    chips.innerHTML=subjects.map(s=>`<button class="chip" type="button" aria-pressed="${s===subject}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+    const term=q.value.trim().toLowerCase();
+    const list=LABS.filter(l=>(subject==='All'||l.subjects.includes(subject)) && (!avail.checked||l.status==='available')
+      && (!term || (l.title+' '+l.desc+' '+l.keywords+' '+l.subjects.join(' ')).toLowerCase().includes(term)));
+    cards.innerHTML=list.map(l=>{
+      const tag=l.href? 'a':'div';
+      return `<${tag} class="lab-card ${l.status!=='available'?'soon':''}" ${l.href?`href="${l.href}"`:'aria-disabled="true"'}>
+        ${l.isNew?'<span class="badge-new">NEW</span>':''}
+        <div class="ico"><svg viewBox="0 0 24 24">${ICONS[l.icon]}</svg></div>
+        <h3>${esc(l.title)}</h3><p>${esc(l.desc)}</p>
+        <div class="tags">${l.subjects.map(s=>`<span class="pill">${esc(s)}</span>`).join('')}</div>
+        <span class="cta">${STATUS[l.status]}</span></${tag}>`;
+    }).join('');
+    empty.hidden=!!list.length;
+  }
+  chips.addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(!b) return; subject=b.dataset.s;
+    history.replaceState(null,'',subject==='All'? location.pathname : '#subject='+encodeURIComponent(subject)); render(); });
+  q.addEventListener('input',render); avail.addEventListener('change',render);
+  document.addEventListener('keydown',e=>{ if(e.key==='/' && document.activeElement!==q && !/input|textarea|select/i.test(document.activeElement.tagName)){ e.preventDefault(); q.focus(); } });
+  render();
+})();
+</script>
+</body>
+</html>
