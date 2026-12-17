@@ -7,7 +7,7 @@
 .row.wrap{flex-wrap:wrap}
 
 .simbar{display:flex; flex-wrap:wrap; align-items:center; gap:18px; padding:10px 14px; margin-bottom:14px}
-.simbar-group{display:flex; align-items:center; gap:8px}
+.simbar-group{display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; max-width:100%}
 .simbar .clock{margin-left:auto; display:flex; gap:8px; align-items:center}
 .simbar .clock b{font-size:1.1rem}
 
@@ -168,3 +168,12 @@
 .rec-summary li{display:flex; gap:8px; padding:4px 0; border-bottom:1px solid var(--line)}
 .rec-summary li.done{color:var(--ok)}
 @media print{ .lab textarea{border:1px solid #999; min-height:40px} #simulator{display:none} }
+
+/* Phones: keep the plant drawing readable and let it pan sideways */
+.scene-scroll{position:relative}
+.scene-hint{display:none}
+@media (max-width:760px){
+  .scene-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -4px; padding-bottom:6px; scrollbar-width:thin}
+  .scene-scroll > svg{min-width:760px}
+  .scene-hint{display:block; font-size:.78rem; color:var(--muted); margin:4px 0 0}
+}
