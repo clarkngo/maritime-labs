@@ -14,6 +14,7 @@
   --serif:'Fraunces', Georgia, serif;
 }
 [data-theme="dark"]{
+  color-scheme:dark;
   --bg:#06111d; --panel:#0b1c2e; --panel-2:#0f2338; --ink:#e6f0f2; --ink-soft:#a9bfcc; --muted:#7d95a6;
   --line:#1b3550; --accent:#5db8c9; --accent-2:#7fd0de;
   --ok:#3fbf86; --warn:#e7b04a; --bad:#f06767; --info:#6aa8e8;
@@ -70,6 +71,8 @@ button,input,select,textarea{font:inherit; color:inherit}
 .btn.ghost-light{background:transparent; color:var(--foam); border-color:rgba(255,255,255,.3)}
 .btn.go{background:var(--ok); border-color:var(--ok); color:#fff}
 .btn.stop{background:var(--bad); border-color:var(--bad); color:#fff}
+/* dark theme: the status colours are bright, so put dark text on them */
+[data-theme="dark"] :is(.btn.go,.btn.stop,.tabs button .badge,.checkpoint.done .tick,.coil.true){color:#06111d}
 .btn.sm{padding:5px 10px; font-size:.8rem; border-radius:8px}
 .btn.on{background:var(--teal-600); border-color:var(--teal-600); color:#fff}
 .estop{width:74px; height:74px; border-radius:50%; border:6px solid #f2c94c; background:radial-gradient(circle at 35% 35%, #ff6b6b, #b31d1d 70%);
@@ -136,6 +139,13 @@ label.field{display:flex; flex-direction:column; gap:4px; font-size:.82rem; colo
 input[type=number], input[type=text], input[type=date], select, textarea{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 10px; min-width:0; max-width:100%}
 textarea{width:100%; min-height:70px; resize:vertical}
 input[type=range]{accent-color:var(--teal-400); width:100%}
+[data-theme="dark"] input[type=range]{-webkit-appearance:none; appearance:none; background:transparent; height:22px}
+[data-theme="dark"] input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:999px; background:var(--pipe)}
+[data-theme="dark"] input[type=range]::-moz-range-track{height:6px; border-radius:999px; background:var(--pipe)}
+[data-theme="dark"] input[type=range]::-moz-range-progress{height:6px; border-radius:999px; background:var(--accent)}
+[data-theme="dark"] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:18px; height:18px; margin-top:-6px; border-radius:50%; background:var(--accent-2); border:2px solid var(--bg)}
+[data-theme="dark"] input[type=range]::-moz-range-thumb{width:14px; height:14px; border-radius:50%; background:var(--accent-2); border:2px solid var(--bg)}
+[data-theme="dark"] input[type=range]:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .check{display:flex; align-items:center; gap:8px; font-size:.88rem; cursor:pointer}
 .check input{accent-color:var(--teal-600); width:16px; height:16px}
 
