@@ -534,7 +534,7 @@ const Cn=Console.create({
   key:'mlabs-nav-v1', fileStem:'bridge-navigation', startMin:5*60+30, plcName:'AP-1', plcIp:AP_IP, hmiIp:ECDIS_IP, hmiName:'ECDIS-1', origins:ORIGINS,
   vendorLabel:'VSAT · chart updates', trendNote:'ECDIS and VDR history, last 2 hours. Dashed lines show the truth for comparison.',
   faults:FAULTS, attacks:ATTACKS, defenses:DEFENSES, mysteryPool:['F1','F2','F3','F4','F6','A1','A3'],
-  otZone:'BRIDGE NETWORK (L0–2)', otNodes:[{label:'ECDIS-1',ip:ECDIS_IP,origin:'hmi'},{label:'Sensors · GNSS, gyro, AIS',ip:'192.168.70.11–17'},{label:'Autopilot AP-1',ip:AP_IP}],
+  otZone:'BRIDGE NETWORK (L0–2)', otNodes:[{label:'ECDIS-1',ip:ECDIS_IP,origin:'hmi'},{label:'Bridge sensors',ip:'192.168.70.11–17'},{label:'Autopilot AP-1',ip:AP_IP}],
   itNodes:[{label:'Shore · VSAT',ip:'satellite link'},{label:'Crew Wi-Fi laptop',ip:'10.20.0.66',origin:'crew'},{label:"Officers' PCs",ip:'10.20.0.0/24'}],
   checks:CHECKS, quiz:QUIZ, glossary:GLOSSARY, firstSelect:'SHIP',
   ioRows, ioTitle:'NMEA sentence map', ioAddrTitle:'Sentence', ioNote:'Live sentences on the bridge network (IEC 61162-450 UDP multicast). Any host on this network can send a sentence; listeners cannot tell who sent it unless authentication is fitted.',

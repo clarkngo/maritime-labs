@@ -258,3 +258,7 @@
 .nmea{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:#07120c;color:#6ff0a0;border-radius:10px;padding:10px 12px;max-height:360px;overflow:auto;white-space:pre}
 .nmea .t{color:#7f9a8a}.nmea .s{color:#9fb8c9}
 .nmea .warn{color:#ffc35a}.nmea .bad{color:#ff7b7b}
+
+/* phone: keep the network diagram readable, scroll it sideways */
+.net-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+@media (max-width:600px){ .net-scroll #netDiagram{min-width:520px} }

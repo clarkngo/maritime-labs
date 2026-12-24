@@ -6,7 +6,8 @@
   function applyTheme(t){
     document.documentElement.setAttribute('data-theme', t);
     document.querySelectorAll('[data-theme-toggle]').forEach(b => {
-      b.textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+      b.innerHTML = t === 'dark' ? '☀<span class="theme-word"> Light</span>' : '☾<span class="theme-word"> Dark</span>';
+      b.setAttribute('aria-label', 'Dark theme');
       b.setAttribute('aria-pressed', String(t === 'dark'));
     });
   }
@@ -31,6 +32,9 @@
         const io = new IntersectionObserver(entries => {
           entries.forEach(e => { if (e.isIntersecting){
             links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+            // on narrow screens keep the active link in view inside the sideways-scrolling menu
+            const act = links.find(a => a.classList.contains('active')), nav = act && act.parentElement;
+            if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: Math.max(0, act.offsetLeft - nav.offsetLeft - 8), behavior: 'smooth'});
           }});
         }, {rootMargin:'-40% 0px -55% 0px'});
         targets.forEach(t => io.observe(t));

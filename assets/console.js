@@ -203,7 +203,7 @@ function create(cfg){
         <div class="row wrap"><button class="btn primary sm" type="button" id="mysteryBtn">Inject mystery fault</button><select id="mysteryGuess" aria-label="Your diagnosis"></select><button class="btn sm" type="button" id="mysterySubmit">Submit diagnosis</button></div>
         <p id="mysteryResult" class="small" aria-live="polite"></p></div>
       <div><h3>${esc(cfg.attackTitle||'Cyber attacks')}</h3>
-        <svg id="netDiagram" viewBox="0 0 520 ${netH()}" role="img" aria-label="Network diagram"></svg>
+        <div class="net-scroll"><svg id="netDiagram" viewBox="0 0 520 ${netH()}" role="img" aria-label="Network diagram"></svg></div>
         <label class="field">Attacker foothold<select id="attackOrigin">${Object.entries(ORIGINS).map(([k,o])=>`<option value="${k}">${esc(o.label)}</option>`).join('')}</select></label>
         <div id="attackList" class="attack-list"></div>
         <h4 style="margin-top:14px">Defenses</h4><div id="defenseList" class="defense-list"></div>
