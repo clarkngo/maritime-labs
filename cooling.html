@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engine Cooling Systems Lab — Maritime Labs</title>
+<meta name="description" content="Interactive simulator of a ship's central cooling system: seawater, low-temperature and jacket-water circuits, PID temperature control, duty/standby pumps, engine slowdown and shutdown, faults and Modbus cyber attacks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%A1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/labs.css">
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<a class="skip" href="#simulator">Skip to simulator</a>
+
+<header class="topnav">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M8 6h8M5 12h14a7 7 0 0 1-14 0Z"/><circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/></svg>
+    Maritime Labs
+  </a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#learn">Learn</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#labs">Labs</a>
+    <a href="#quiz">Knowledge check</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#record">My record</a>
+  </nav>
+  <button class="icon-btn" type="button" data-theme-toggle>☾ Dark</button>
+</header>
+
+<main>
+<section class="hero" id="overview">
+  <div class="hero-inner">
+    <span class="eyebrow">Lab 03 · Marine engineering · Process control · OT security</span>
+    <h1>Engine Cooling <em>Systems</em></h1>
+    <p class="lead">Keep a main engine at the right temperature from the engine control room. Seawater cools fresh water, and fresh water cools the engine. You run the pumps, tune the loops in tropical water, handle a clogged strainer and a jacket-water leak, catch a lying sensor, and see why engine protection must not depend on the network.</p>
+    <div class="actions">
+      <a class="btn brass" href="#simulator">Open the simulator</a>
+      <a class="btn ghost-light" href="#learn">Start with the reading</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="grid g2">
+    <div>
+      <span class="kicker">Learning objectives</span>
+      <h2>By the end of this lab you can…</h2>
+      <ul class="objectives prose">
+        <li>Trace heat from the engine through the jacket-water, LT and seawater circuits to the sea.</li>
+        <li>Explain how three-way valves and PID loops hold temperature, and what saturation means.</li>
+        <li>Describe duty/standby pumps, slowdowns and shutdowns and why each exists.</li>
+        <li>Diagnose strainer clogging, cooler fouling, a seized valve, a leak and sensor drift from evidence.</li>
+        <li>Explain why class rules require an independent engine safety system.</li>
+        <li>Show how Modbus attacks on setpoints and pumps threaten propulsion, and which defenses stop them.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="kicker">How to work through this lab</span>
+      <h2>Five stops</h2>
+      <div class="step-cards">
+        <a href="#learn"><b>1 · Learn</b><span>The reading. Each section has a button that sets up the simulator.</span></a>
+        <a href="#simulator"><b>2 · Explore</b><span>Click any pump, valve, cooler or sensor to inspect it. One lab second is about one minute aboard.</span></a>
+        <a href="#labs"><b>3 · Labs</b><span>Seven guided labs. Checkpoints tick on their own.</span></a>
+        <a href="#quiz"><b>4 · Check</b><span>Twelve auto-graded questions.</span></a>
+        <a href="#record"><b>5 · Record</b><span>Your progress is saved in this browser. Print or download it.</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="learn">
+  <header>
+    <span class="kicker">Learn</span>
+    <h2>Where the heat goes</h2>
+    <p class="sub">Read a section, then press its button to set up the simulator.</p>
+  </header>
+  <div class="prose">
+    <h3>1 · Why an engine needs cooling</h3>
+    <p>A large two-stroke diesel turns roughly half of its fuel energy into work at the propeller. Most of the rest leaves in the exhaust, but about a quarter ends up in the cooling water, lube oil and charge air. That heat has to go somewhere, and the only heat sink at sea is the sea itself. If the cooling stops, cylinder liners overheat within minutes, the oil film breaks down, piston rings scuff and the engine can seize.</p>
+    <button class="btn primary sm" type="button" data-try="startup">Try it: start the cooling pumps →</button>
+
+    <h3>2 · Three circuits in a central cooling system</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Circuit</th><th>Typical temperature</th><th>Equipment in this lab</th></tr></thead>
+      <tbody>
+        <tr><td><b>Seawater (SW)</b></td><td>Sea temperature, 0–32 °C</td><td>Sea chest, strainer ST-101, pumps P-101A/B, central cooler HX-101, overboard valve XV-102</td></tr>
+        <tr><td><b>Low temperature (LT)</b></td><td>About 36 °C supply</td><td>Pump P-201, three-way valve TCV-201, jacket-water cooler HX-301, lube-oil and charge-air coolers HX-401</td></tr>
+        <tr><td><b>High temperature (HT) / jacket water</b></td><td>About 85 °C engine outlet</td><td>Pumps P-301A/B, main engine jackets, three-way valve TCV-301, expansion tank T-301</td></tr>
+      </tbody>
+    </table></div>
+    <p>Only the central cooler sees seawater. Everything else runs on treated fresh water, which keeps corrosion and marine growth out of the engine. Pipe colours in the drawing show temperature: blue is cold, red is hot.</p>
+    <button class="btn primary sm" type="button" data-try="loops">Try it: inspect the central cooler →</button>
+
+    <h3>3 · Control loops and saturation</h3>
+    <p>Two PID controllers in PLC-1 hold the temperatures. TCV-201 mixes cooled water with bypass water to hold the LT supply at SP_LT. TCV-301 diverts jacket water through HX-301 or around it to hold the engine outlet at SP_JW. When the sea is warm and the engine is at full load, TCV-201 has to open further. If it reaches 100 % and the temperature still rises, the controller is <strong>saturated</strong>: the cooler itself is the limit. Fouling or a clogged strainer brings that limit closer.</p>
+    <button class="btn primary sm" type="button" data-try="tropical">Try it: tropical seawater at 32 °C →</button>
+
+    <h3>4 · Redundancy: duty and standby</h3>
+    <p>Classification rules treat cooling as an essential service, so each pump has a standby. If discharge pressure stays low for three seconds, PLC-1 starts the standby pump automatically. A standby that has never been tested may not start, so engineers change over duty pumps on a routine schedule.</p>
+    <button class="btn primary sm" type="button" data-try="standby">Try it: read the standby rungs →</button>
+
+    <h3>5 · Protection: slowdown, shutdown and the safety system</h3>
+    <p>If jacket water reaches SP_SLD (90 °C), the PLC reduces engine load to 40 %. At SP_SHD (95 °C) it stops the engine. Class rules also require an <strong>independent safety system</strong> with its own sensors and wiring, so that a failure or an attack on the control system cannot also disable the protection. In this lab that is the ESS cabinet and sensor TT-305. It is a defense you can fit.</p>
+    <div class="callout"><strong>Control and protection on one sensor:</strong> TT-301 feeds both the TCV-301 PID and the PLC slowdown. If it drifts low, the controller runs the engine hotter <em>and</em> the protection trips late. A second sensor is the only way to notice.</div>
+    <button class="btn primary sm" type="button" data-try="protect">Try it: look at the protection →</button>
+
+    <h3>6 · The engine-room network</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Level</th><th>On this ship</th></tr></thead>
+      <tbody>
+        <tr><td>4–5 · Business and shore</td><td>Officers' PCs, crew Wi-Fi, VSAT link to the office and vendors</td></tr>
+        <tr><td>3.5 · DMZ</td><td>Firewall and vendor jump host</td></tr>
+        <tr><td>2 · Supervisory</td><td>Engine control room HMI (192.168.30.20), alarm and monitoring system, engineering workstation</td></tr>
+        <tr><td>1 · Control</td><td>PLC-1 (192.168.30.10); the independent engine safety system (hardwired, not networked)</td></tr>
+        <tr><td>0 · Process</td><td>Pumps, three-way valves, temperature and pressure transmitters, the engine</td></tr>
+      </tbody>
+    </table></div>
+    <p>Vendors connect remotely to tune and troubleshoot engines, which makes remote access a real attack path. IMO resolution MSC.428(98) requires cyber risks to be managed in the ship's safety management system, and IACS unified requirements UR E26 and E27 set cyber resilience requirements for ships and onboard systems.</p>
+    <button class="btn primary sm" type="button" data-try="cyber">Try it: go to the attack lab →</button>
+  </div>
+</section>
+
+<section class="section wide" id="simulator">
+  <header>
+    <span class="kicker">Simulator</span>
+    <h2>Engine room · central cooling system</h2>
+    <p class="sub">Click any pump, valve, cooler or sensor to inspect it. The drawing shows what is really happening. The HMI readouts show what reaches the engine control room, and the two can differ.</p>
+  </header>
+
+  <div class="simbar panel no-print">
+    <div class="simbar-group">
+      <span class="lbl">Speed</span>
+      <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+        <button type="button" data-speed="0">Pause</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="labelsToggle" checked> Show tag labels</label>
+    <button class="btn sm" type="button" id="resetSim">Reset plant</button>
+    <div class="clock"><span class="lbl">Ship time</span> <b id="simClock" class="mono">08:00</b></div>
+  </div>
+
+  <div class="panel scene-panel">
+    <div class="scene-scroll"><svg id="scene" class="plant" viewBox="0 0 1200 520" role="img" aria-label="Engine room cross-section: sea chest and strainer, two seawater pumps, the central plate cooler, the LT circuit with its three-way valve, pump and coolers, the jacket-water circuit with its three-way valve, two pumps and expansion tank, and the main engine. Pipe colours show temperature."></svg></div>
+    <p class="scene-hint">Swipe sideways to see the whole drawing. Tap any device to inspect it.</p>
+    <div id="statusMsg" class="status" aria-live="polite"></div>
+  </div>
+
+  <div class="panel operator" style="margin-top:16px">
+    <h4>Operator station · engine control room</h4>
+    <div class="op-grid">
+      <div class="op-col">
+        <div class="pb-row">
+          <button class="btn go" type="button" id="btnStart">START</button>
+          <button class="btn stop" type="button" id="btnStop">STOP</button>
+          <button class="btn" type="button" id="btnReset">RESET</button>
+          <button class="estop" type="button" id="btnEstop" aria-pressed="false">E-STOP</button>
+        </div>
+        <button class="btn sm" type="button" id="btnCw">Start cooling pumps</button>
+        <label class="field">Engine load order LOAD <b><span id="spLoadVal">85</span> %</b>
+          <input type="range" id="spLoad" min="0" max="100" step="5" value="85"></label>
+        <label class="field">Sea temperature (the ship's voyage) <b><span id="seaTempVal">18</span> °C</b>
+          <input type="range" id="seaTemp" min="0" max="32" step="1" value="18"></label>
+      </div>
+      <div class="op-col">
+        <div class="grid g2" style="gap:8px">
+          <label class="field">LT setpoint SP_LT (°C)<input type="number" id="spLt" min="32" max="40" step="1"></label>
+          <label class="field">JW setpoint SP_JW (°C)<input type="number" id="spJw" min="78" max="90" step="1"></label>
+          <label class="field">Slowdown SP_SLD (°C)<input type="number" id="spSld" min="88" max="93" step="1"></label>
+          <label class="field">Shutdown SP_SHD (°C)<input type="number" id="spShd" min="93" max="98" step="1"></label>
+        </div>
+        <span class="lbl">JW control and protection sensor</span>
+        <div class="seg" id="ctrlSensor" role="group" aria-label="JW control sensor"><button type="button" data-v="TT-301">TT-301</button><button type="button" data-v="TT-305">TT-305</button></div>
+      </div>
+      <div class="op-col">
+        <span class="lbl">Duty seawater pump</span>
+        <div class="seg" id="swDuty" role="group" aria-label="Duty seawater pump"><button type="button" data-v="A">P-101A</button><button type="button" data-v="B">P-101B</button></div>
+        <span class="lbl">Duty jacket-water pump</span>
+        <div class="seg" id="jwDuty" role="group" aria-label="Duty jacket-water pump"><button type="button" data-v="A">P-301A</button><button type="button" data-v="B">P-301B</button></div>
+        <label class="check"><input type="checkbox" id="stbyAuto" checked> Standby auto-start (STBY_AUTO)</label>
+        <span class="lbl">In the engine room</span>
+        <div class="row wrap" style="margin:0">
+          <button class="btn sm" type="button" id="btnClean">Change over strainer</button>
+          <button class="btn sm" type="button" id="btnTopUp">Top up expansion tank</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="panel">
+      <h4>ECR HMI <span id="hmiComm" class="pill ok"><span class="dot"></span>PLC link OK</span></h4>
+      <div class="readouts" id="hmiStrip"></div>
+    </div>
+    <div class="panel">
+      <h4>Outcomes · what really happened</h4>
+      <div class="readouts" id="outcomes"></div>
+    </div>
+    <div class="panel" id="inspector" aria-live="polite">
+      <h4>Inspector</h4>
+      <p class="muted">Click a device in the drawing.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px" id="consoleTabs"></div>
+</section>
+
+<section class="section" id="labs">
+  <header>
+    <span class="kicker">Labs</span>
+    <h2>Guided exercises</h2>
+    <p class="sub">Checkpoints tick on their own when the simulator sees the task done. Notes are saved with your record.</p>
+  </header>
+
+  <div class="lab">
+    <h3>Lab 1 · Start-up and steady running</h3>
+    <ol>
+      <li>Start the cooling pumps. Watch the seawater, LT and jacket-water pipes come alive.</li>
+      <li>Press START, then set load to 85 % or more. Watch TCV-201 and TCV-301 find their positions.</li>
+      <li>Hold JW within 2 °C of SP_JW and LT within 2 °C of SP_LT for 20 minutes of ship time.</li>
+    </ol>
+    <div class="checkpoint" data-check="c1a"><span class="tick">✓</span>Engine at ≥ 75 % load with both loops on setpoint for 20 min</div>
+    <div class="checkpoint" data-check="c1b"><span class="tick">✓</span>No slowdown or shutdown so far</div>
+    <textarea data-note="L1" placeholder="Why does the TT-301/TT-302 difference grow with engine load?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 2 · Tropical water and a fouled cooler</h3>
+    <ol>
+      <li>Run at 100 % load and set the sea to 32 °C. Watch TCV-201 on the trends.</li>
+      <li>Inject <em>Central cooler fouling</em>. What does TCV-201 do, and what happens to the engine?</li>
+    </ol>
+    <div class="checkpoint" data-check="c2a"><span class="tick">✓</span>TCV-201 driven fully open</div>
+    <div class="checkpoint" data-check="c2b"><span class="tick">✓</span>Engine slowdown on high JW temperature</div>
+    <textarea data-note="L2" placeholder="What does a saturated control valve tell you? What would you schedule in the next port?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 3 · Pumps and strainers</h3>
+    <ol>
+      <li>With the engine running, inject <em>JW pump P-301A motor trip</em>. Watch PT-301 and the standby rung.</li>
+      <li>Inject <em>Sea strainer clogging</em>. When DPAH-101 alarms, change over the strainer.</li>
+    </ol>
+    <div class="checkpoint" data-check="c3a"><span class="tick">✓</span>Standby JW pump started automatically</div>
+    <div class="checkpoint" data-check="c3b"><span class="tick">✓</span>Strainer changed over after DPAH-101</div>
+    <textarea data-note="L3" placeholder="Why change over duty pumps on a schedule, even when nothing is wrong?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 4 · A sensor that lies</h3>
+    <ol>
+      <li>Run at full load and inject <em>TT-301 reads 8 °C low</em>. Compare the HMI with the Outcomes panel and with TT-305.</li>
+      <li>Switch the JW control sensor to TT-305.</li>
+    </ol>
+    <div class="checkpoint" data-check="c4a"><span class="tick">✓</span>Engine above 90 °C while TT-301 showed normal</div>
+    <div class="checkpoint" data-check="c4b"><span class="tick">✓</span>Switched control to TT-305</div>
+    <textarea data-note="L4" placeholder="Why did the slowdown not save the engine? How would you design control and protection sensors?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 5 · Jacket-water leak</h3>
+    <ol>
+      <li>Inject <em>Jacket-water leak</em>. Watch LT-301 fall and listen for LAL-301.</li>
+      <li>Top up the expansion tank. What happens if you wait until it is empty?</li>
+    </ol>
+    <div class="checkpoint" data-check="c5a"><span class="tick">✓</span>LAL-301 raised</div>
+    <div class="checkpoint" data-check="c5b"><span class="tick">✓</span>Expansion tank topped up</div>
+    <textarea data-note="L5" placeholder="Where would you look for the leak? What could water in the crankcase oil do?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 6 · Attack, defend, recover</h3>
+    <ol>
+      <li>With the engine at full load and no defenses, launch <em>Cook the engine</em> from the crew laptop. Watch the actual JW temperature.</li>
+      <li>Restore PLC-1, enable defenses and try again from each foothold.</li>
+      <li>Fit the independent engine safety system, then launch <em>Malicious PLC program download</em> from the vendor session with a cooling fault active.</li>
+    </ol>
+    <div class="checkpoint" data-check="c6a"><span class="tick">✓</span>An attack write was accepted by PLC-1</div>
+    <div class="checkpoint" data-check="c6b"><span class="tick">✓</span>An attack was blocked by a defense</div>
+    <div class="checkpoint" data-check="c6c"><span class="tick">✓</span>PLC-1 restored from backup</div>
+    <div class="checkpoint" data-check="c6d"><span class="tick">✓</span>The ESS stopped an overheating engine that the PLC ignored</div>
+    <textarea data-note="L6" placeholder="Which defense stopped which attack? Why is the ESS different from every other defense on the list?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 7 · Mystery fault</h3>
+    <ol>
+      <li>Reset the plant, start the pumps and run the engine at full load.</li>
+      <li>Press <em>Inject mystery fault</em>. Try a duty changeover, compare TT-301 with TT-305, and watch the trends.</li>
+      <li>Submit your diagnosis.</li>
+    </ol>
+    <div class="checkpoint" data-check="c7a"><span class="tick">✓</span>Mystery fault diagnosed correctly</div>
+    <textarea data-note="L7" placeholder="What evidence pointed you to the answer?"></textarea>
+  </div>
+</section>
+
+<section class="section" id="quiz">
+  <header><span class="kicker">Knowledge check</span><h2>Check your understanding</h2><p class="sub">A score of 80% or more ticks the knowledge-check box in your record.</p></header>
+  <div id="quizBox" class="prose"></div>
+</section>
+
+<section class="section" id="glossary">
+  <header><span class="kicker">Glossary</span><h2>Terms</h2><p class="sub">Click a card to flip it.</p></header>
+  <div id="glossaryGrid" class="flip-grid"></div>
+</section>
+
+<section class="section" id="record">
+  <header><span class="kicker">My record</span><h2>Lab record</h2><p class="sub">Saved automatically in this browser. Download a copy to move between computers, or print it to hand in.</p></header>
+  <div id="recordBox"></div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="inner">
+    <span>Maritime Labs · <a href="./">All labs</a> · <a href="https://clarkngo.github.io/maritime/">Maritime hub</a></span>
+    <span>A teaching simulator. Temperatures, limits and the plant model are illustrative, not engine-maker guidance.</span>
+  </div>
+</footer>
+
+<script src="assets/labs.js"></script>
+<script src="assets/console.js"></script>
+<script src="assets/cooling.js"></script>
+</body>
+</html>

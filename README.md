@@ -7,8 +7,11 @@ Interactive simulators of ship systems and maritime OT security, published with 
 | --- | --- | --- |
 | Ballast Water Control | [`ballast.html`](ballast.html) | Available |
 | Fish Processing Line | [`fish.html`](fish.html) | Available |
-| Engine Cooling Systems | — | Coming soon |
-| Steering Gear, Power Management, Reefer, Bridge Navigation Network | — | Planned |
+| Engine Cooling Systems | [`cooling.html`](cooling.html) | Available |
+| Steering Gear | [`steering.html`](steering.html) | Available |
+| Power Management & Generator Sync | [`power.html`](power.html) | Available |
+| Reefer Container Monitoring | [`reefer.html`](reefer.html) | Available |
+| Bridge Navigation Network | [`nav.html`](nav.html) | Available |
 
 ## How each lab is built
 
@@ -18,7 +21,8 @@ Each lab is one static page. There is no build step and no framework.
 - `<lab>.html`: the lab page (Learn, Simulator, Labs, Knowledge check, Glossary, My record).
 - `assets/labs.css`, `assets/labs.js`: theme, dark mode, tabs, glossary flip cards, quiz and the progress record. Every lab shares these.
 - `assets/console.css`: the control-console styles that every simulator shares (readouts, operator station, ladder, alarms, trends, fault and attack lab).
-- `assets/<lab>.css`, `assets/<lab>.js`: the lab's own drawing, process model, PLC logic and UI.
+- `assets/console.js`: the shared simulator engine used by Labs 03–07: clock, alarms (ISA-18.2), event and traffic logs, ladder view, I/O table, trends, the fault, mystery and attack lab with defenses, checkpoints and the record. Each lab passes it a config with its own model.
+- `assets/<lab>.js` (and `assets/<lab>.css` for the first two labs): the lab's own drawing, process model, control logic and UI.
 
 Progress is stored in the browser's `localStorage`. Students can download or print their record.
 

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridge Navigation Network Lab — Maritime Labs</title>
+<meta name="description" content="Interactive bridge simulator: ECDIS, GNSS, gyro, AIS, radar overlay and track-control autopilot on an IEC 61162-450 network. Navigate a coastal passage, handle sensor failures, and see GNSS spoofing, AIS ghost ships, NMEA injection and ECDIS ransomware.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/labs.css">
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<a class="skip" href="#simulator">Skip to simulator</a>
+
+<header class="topnav">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M8 6h8M5 12h14a7 7 0 0 1-14 0Z"/><circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/></svg>
+    Maritime Labs
+  </a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#learn">Learn</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#labs">Labs</a>
+    <a href="#quiz">Knowledge check</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#record">My record</a>
+  </nav>
+  <button class="icon-btn" type="button" data-theme-toggle>☾ Dark</button>
+</header>
+
+<main>
+<section class="hero" id="overview">
+  <div class="hero-inner">
+    <span class="eyebrow">Lab 07 · Navigation · Bridge systems · OT security</span>
+    <h1>Bridge Navigation <em>Network</em></h1>
+    <p class="lead">Take a ship through Merrow Sound on track control. Watch ECDIS, GNSS, gyro, AIS and radar agree, then make them disagree: jam the satellites, drift the gyro, hide a wreck, and see how a spoofer steers a ship onto a ledge while every screen says it is on track.</p>
+    <div class="actions">
+      <a class="btn brass" href="#simulator">Open the simulator</a>
+      <a class="btn ghost-light" href="#learn">Start with the reading</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="grid g2">
+    <div>
+      <span class="kicker">Learning objectives</span>
+      <h2>By the end of this lab you can…</h2>
+      <ul class="objectives prose">
+        <li>Explain how ECDIS, GNSS, gyro, log, AIS, radar and the autopilot share data on the bridge.</li>
+        <li>Read cross-track error, CPA and TCPA, and the NMEA sentences behind them.</li>
+        <li>Navigate on dead reckoning and fix the position by radar when GNSS is lost.</li>
+        <li>Spot gyro drift, a failed log and an out-of-date chart.</li>
+        <li>Describe GNSS spoofing, AIS spoofing, NMEA injection and ECDIS ransomware.</li>
+        <li>Match each attack with the independent check or control that stops it.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="kicker">How to work through this lab</span>
+      <h2>Five stops</h2>
+      <div class="step-cards">
+        <a href="#learn"><b>1 · Learn</b><span>The reading. Each section has a button that sets up the simulator.</span></a>
+        <a href="#simulator"><b>2 · Explore</b><span>Click the ship, targets, chart features or any bridge device. One second is one minute of voyage at 1×.</span></a>
+        <a href="#labs"><b>3 · Labs</b><span>Six guided labs. Checkpoints tick on their own.</span></a>
+        <a href="#quiz"><b>4 · Check</b><span>Twelve auto-graded questions.</span></a>
+        <a href="#record"><b>5 · Record</b><span>Your progress is saved in this browser. Print or download it.</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="learn">
+  <header>
+    <span class="kicker">Learn</span>
+    <h2>Every screen on the bridge believes its sensors</h2>
+    <p class="sub">Read a section, then press its button to set up the simulator.</p>
+  </header>
+  <div class="prose">
+    <h3>1 · The integrated bridge</h3>
+    <p>The <strong>ECDIS</strong> shows the electronic chart, the planned route and the ship's position on it. In <strong>track control</strong> it sends the route to the <strong>autopilot</strong>, which steers to keep the ship on the line. A backup ECDIS stands by.</p>
+    <button class="btn primary sm" type="button" data-try="ecdis">Try it: inspect ECDIS-1 →</button>
+
+    <h3>2 · Where are we? Which way are we pointing?</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Sensor</th><th>Gives</th><th>Weakness</th></tr></thead>
+      <tbody>
+        <tr><td>GNSS (GPS, Galileo)</td><td>Position, speed and course over ground</td><td>Very weak signals: jamming and spoofing</td></tr>
+        <tr><td>Gyro compass</td><td>True heading</td><td>Drift, settling errors</td></tr>
+        <tr><td>Magnetic compass</td><td>Independent heading</td><td>Deviation, less precise</td></tr>
+        <tr><td>Speed log</td><td>Speed through the water</td><td>Fouling, failure</td></tr>
+        <tr><td>Dead reckoning</td><td>Position from heading, speed and time</td><td>Ignores current: drifts</td></tr>
+      </tbody>
+    </table></div>
+    <p>ECDIS draws own ship where its <em>selected</em> position source says. The <strong>cross-track error (XTE)</strong> is the distance from that position to the route.</p>
+    <button class="btn primary sm" type="button" data-try="pos">Try it: inspect GNSS-1 and the trends →</button>
+
+    <h3>3 · Radar, the independent witness</h3>
+    <p>Radar measures ranges and bearings to real coastline and hulls, with no satellites. Shown as an <strong>overlay</strong> on the chart, radar land should sit exactly on charted land. If the overlay is shifted, the position is wrong. If it is rotated, the heading is wrong. A <strong>radar fix</strong> uses ranges to known points to reset the position.</p>
+    <button class="btn primary sm" type="button" data-try="radar">Try it: inspect the radar →</button>
+
+    <h3>4 · AIS and collision avoidance</h3>
+    <p>Every large ship broadcasts its identity, position, course and speed by VHF radio through <strong>AIS</strong>. ECDIS and radar compute each target's <strong>CPA</strong> (closest point of approach) and <strong>TCPA</strong> (time to it). AIS positions come from the other ship's own GNSS, and nothing authenticates the messages.</p>
+    <button class="btn primary sm" type="button" data-try="ais">Try it: inspect an AIS target →</button>
+
+    <h3>5 · NMEA on Ethernet</h3>
+    <p>Bridge equipment talks in short text <strong>NMEA sentences</strong>: <code>$GPGGA</code> (GPS position), <code>$HEHDT</code> (gyro heading), <code>$VDVBW</code> (log speed), <code>!AIVDM</code> (AIS). <strong>IEC 61162-450</strong> carries them as UDP multicast on a bridge Ethernet network. Every listener hears every sentence, and by default nothing proves who sent it.</p>
+    <button class="btn primary sm" type="button" data-try="nmea">Try it: watch the live NMEA →</button>
+
+    <h3>6 · Threats to the bridge</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Threat</th><th>Path</th><th>Independent check or control</th></tr></thead>
+      <tbody>
+        <tr><td>GNSS jamming and spoofing</td><td>Radio, from outside the ship</td><td>Multi-constellation monitoring, radar and visual fixes</td></tr>
+        <tr><td>AIS ghost ships</td><td>Radio</td><td>Correlate every AIS target with radar and the lookout</td></tr>
+        <tr><td>Injected NMEA sentences</td><td>Bridge network</td><td>Segmentation, sentence authentication, heading monitor</td></tr>
+        <tr><td>ECDIS malware and ransomware</td><td>USB sticks, chart updates, office network</td><td>Application control, USB control, backup ECDIS</td></tr>
+        <tr><td>Tampered autopilot firmware</td><td>Maintenance access</td><td>Signed firmware, integrity checks, known-good backups</td></tr>
+      </tbody>
+    </table></div>
+    <button class="btn primary sm" type="button" data-try="cyber">Try it: go to the attack lab →</button>
+  </div>
+</section>
+
+<section class="section wide" id="simulator">
+  <header>
+    <span class="kicker">Simulator</span>
+    <h2>Merrow Sound passage and the bridge network</h2>
+    <p class="sub">The chart shows the truth: the solid ship is where the ship really is, the orange ⊕ is where ECDIS thinks it is. The ECDIS readouts below show only what the bridge can see.</p>
+  </header>
+
+  <div class="simbar panel no-print">
+    <div class="simbar-group">
+      <span class="lbl">Speed</span>
+      <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+        <button type="button" data-speed="0">Pause</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="labelsToggle" checked> Show tag labels</label>
+    <button class="btn sm" type="button" id="resetSim">Reset voyage</button>
+    <div class="clock"><span class="lbl">Ship time</span> <b id="simClock" class="mono">05:30</b></div>
+  </div>
+
+  <div class="panel scene-panel">
+    <div class="scene-scroll"><svg id="scene" class="plant" viewBox="0 0 1200 520" role="img" aria-label="Chart of Merrow Sound with the planned route, own ship, the position ECDIS believes, AIS targets, North Ledge shoal, Cape Merrow and Gull Island, and a green radar overlay. On the right: the bridge network with GNSS receivers, gyro and magnetic compass, speed log, AIS, radar, voyage data recorder, two ECDIS, the autopilot and the firewall."></svg></div>
+    <p class="scene-hint">Swipe sideways to see the whole drawing. Tap any device to inspect it.</p>
+    <div id="statusMsg" class="status" aria-live="polite"></div>
+  </div>
+
+  <div class="panel operator" style="margin-top:16px">
+    <h4>Operator station · conning position</h4>
+    <div class="op-grid">
+      <div class="op-col">
+        <span class="lbl">Autopilot mode</span>
+        <div class="seg" id="apMode" role="group" aria-label="Autopilot mode"><button type="button" data-v="TRACK">TRACK</button><button type="button" data-v="HEADING">HEADING</button></div>
+        <div class="row wrap" style="margin:0;align-items:flex-end">
+          <label class="field" style="max-width:130px">Set heading (°)<input type="number" id="hdgSet" min="0" max="359" step="1"></label>
+          <button class="btn sm" type="button" id="port10">◀ 10° port</button><button class="btn sm" type="button" id="stbd10">10° stbd ▶</button>
+        </div>
+        <label class="field">Speed <b><span id="spdVal">12</span> kn</b>
+          <input type="range" id="spd" min="4" max="18" step="1" value="12"></label>
+      </div>
+      <div class="op-col">
+        <span class="lbl">ECDIS position source</span>
+        <div class="seg" id="posSrc" role="group" aria-label="Position source"><button type="button" data-v="G1">GNSS-1 GPS</button><button type="button" data-v="G2">GNSS-2 Galileo</button><button type="button" data-v="DR">Dead reckoning</button></div>
+        <span class="lbl">Heading source</span>
+        <div class="seg" id="hdgSrc" role="group" aria-label="Heading source"><button type="button" data-v="GYRO">Gyro</button><button type="button" data-v="MAG">Magnetic</button></div>
+        <div class="row wrap" style="margin:0"><button class="btn sm primary" type="button" id="radarFix">Take radar fix</button><label class="check"><input type="checkbox" id="overlay" checked> Radar overlay on chart</label></div>
+      </div>
+      <div class="op-col">
+        <span class="lbl">Navigate on</span>
+        <div class="seg" id="ecdisSel" role="group" aria-label="ECDIS in use"><button type="button" data-v="1">ECDIS-1</button><button type="button" data-v="2">ECDIS-2 (backup)</button></div>
+        <div class="grid g2" style="gap:8px">
+          <label class="field">CPA alarm (nm)<input type="number" id="cpaLim" min="0.1" max="3" step="0.1"></label>
+          <label class="field">XTE alarm (nm)<input type="number" id="xteLim" min="0.05" max="2" step="0.05"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="panel">
+      <h4>ECDIS readouts <span id="hmiComm" class="pill ok"><span class="dot"></span>Link OK</span></h4>
+      <div class="readouts" id="hmiStrip"></div>
+    </div>
+    <div class="panel">
+      <h4>Outcomes · what really happened</h4>
+      <div class="readouts" id="outcomes"></div>
+    </div>
+    <div class="panel" id="inspector" aria-live="polite">
+      <h4>Inspector</h4>
+      <p class="muted">Click a device in the drawing.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px" id="consoleTabs"></div>
+</section>
+
+<section class="section" id="labs">
+  <header>
+    <span class="kicker">Labs</span>
+    <h2>Guided exercises</h2>
+    <p class="sub">Checkpoints tick on their own when the simulator sees the task done. Notes are saved with your record. Reset the voyage before each lab.</p>
+  </header>
+
+  <div class="lab">
+    <h3>Lab 1 · A normal passage</h3>
+    <ol>
+      <li>Reset and let the ship run in TRACK mode at 2×. Watch the wheel-over at each waypoint and how the radar overlay sits on the coast.</li>
+      <li>Click an AIS target and read its CPA and TCPA. Open the Live NMEA tab and find the sentence for each sensor.</li>
+    </ol>
+    <div class="checkpoint" data-check="c1a"><span class="tick">✓</span>Followed the route in track control past WP3</div>
+    <div class="checkpoint" data-check="c1b"><span class="tick">✓</span>Read a target’s CPA and TCPA</div>
+    <textarea data-note="L1" placeholder="Which sensors feed the autopilot in TRACK mode?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 2 · No satellites</h3>
+    <ol>
+      <li>Reset, run until just before WP2 and inject <em>GNSS jamming</em>. What happens to track control? Where does the ship head after WP2?</li>
+      <li>Take a radar fix, steer by heading for leg 2 (about 086°), and take more fixes as you go.</li>
+    </ol>
+    <div class="checkpoint" data-check="c2a"><span class="tick">✓</span>ECDIS fell back to dead reckoning when GNSS was lost</div>
+    <div class="checkpoint" data-check="c2b"><span class="tick">✓</span>Corrected the position with a radar fix</div>
+    <textarea data-note="L2" placeholder="Why does dead reckoning drift here? Which way?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 3 · A drifting gyro</h3>
+    <ol>
+      <li>Reset, put the autopilot in HEADING mode and inject <em>Gyro compass drift</em>. Watch the heading trends and the radar overlay rotate.</li>
+      <li>Switch the heading source to the magnetic compass.</li>
+    </ol>
+    <div class="checkpoint" data-check="c3a"><span class="tick">✓</span>Heading monitor alarm raised</div>
+    <div class="checkpoint" data-check="c3b"><span class="tick">✓</span>Switched to the magnetic compass</div>
+    <textarea data-note="L3" placeholder="Why did track mode hide most of the gyro error while heading mode did not?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 4 · The wreck that is not on the chart</h3>
+    <ol>
+      <li>Reset and inject <em>Chart not updated</em>. The route on leg 3 now runs straight across the new wreck. Watch the radar overlay for an echo with no charted feature.</li>
+      <li>Leave the route in HEADING mode to pass well clear, then return to TRACK and finish the passage.</li>
+    </ol>
+    <div class="checkpoint" data-check="c4a"><span class="tick">✓</span>Avoided the uncharted wreck</div>
+    <div class="checkpoint" data-check="c4b"><span class="tick">✓</span>Reached the last waypoint without grounding</div>
+    <textarea data-note="L4" placeholder="Why did the anti-grounding alarm stay silent?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 5 · Attack, defend, recover</h3>
+    <ol>
+      <li>Reset and launch <em>GNSS spoofing</em>. Watch ECDIS XTE and the true XTE in the trends, and the radar overlay. Catch it: switch to Galileo or take a radar fix before North Ledge.</li>
+      <li>Launch <em>AIS ghost ships</em>, then <em>ECDIS ransomware</em> from the crew laptop. Recover on ECDIS-2 and reimage ECDIS-1.</li>
+      <li>Try each defense against each attack and foothold.</li>
+    </ol>
+    <div class="checkpoint" data-check="c5a"><span class="tick">✓</span>An attack was accepted</div>
+    <div class="checkpoint" data-check="c5b"><span class="tick">✓</span>An attack was blocked by a defense</div>
+    <div class="checkpoint" data-check="c5c"><span class="tick">✓</span>Recovered navigation (ECDIS-2, reimage or AP-1 restore)</div>
+    <div class="checkpoint" data-check="c5d"><span class="tick">✓</span>Caught a GNSS spoofing attack</div>
+    <textarea data-note="L5" placeholder="Which attacks can a firewall stop, and which ones arrive by radio?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 6 · Mystery fault</h3>
+    <ol>
+      <li>Reset the voyage and press <em>Inject mystery fault</em>.</li>
+      <li>Compare sources: GNSS-1 vs GNSS-2, gyro vs magnetic, log vs SOG, AIS vs radar. Submit your diagnosis.</li>
+    </ol>
+    <div class="checkpoint" data-check="c6a"><span class="tick">✓</span>Mystery fault diagnosed</div>
+    <textarea data-note="L6" placeholder="What evidence pointed you to the answer?"></textarea>
+  </div>
+</section>
+
+<section class="section" id="quiz">
+  <header><span class="kicker">Knowledge check</span><h2>Check your understanding</h2><p class="sub">A score of 80% or more ticks the knowledge-check box in your record.</p></header>
+  <div id="quizBox" class="prose"></div>
+</section>
+
+<section class="section" id="glossary">
+  <header><span class="kicker">Glossary</span><h2>Terms</h2><p class="sub">Click a card to flip it.</p></header>
+  <div id="glossaryGrid" class="flip-grid"></div>
+</section>
+
+<section class="section" id="record">
+  <header><span class="kicker">My record</span><h2>Lab record</h2><p class="sub">Saved automatically in this browser. Download a copy to move between computers, or print it to hand in.</p></header>
+  <div id="recordBox"></div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="inner">
+    <span>Maritime Labs · <a href="./">All labs</a> · <a href="https://clarkngo.github.io/maritime/">Maritime hub</a></span>
+    <span>A teaching simulator. Merrow Sound is fictional. Ship behaviour and equipment are simplified and not for navigation.</span>
+  </div>
+</footer>
+
+<script src="assets/labs.js"></script>
+<script src="assets/console.js"></script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

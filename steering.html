@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steering Gear Lab — Maritime Labs</title>
+<meta name="description" content="Interactive simulator of a ship's electro-hydraulic steering gear: two power units, rams and tiller, follow-up and non-follow-up steering, autopilot, SOLAS swing test, hydraulic lock, leak isolation, lying sensors and cyber attacks on the bridge network.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%93%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/labs.css">
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<a class="skip" href="#simulator">Skip to simulator</a>
+
+<header class="topnav">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M8 6h8M5 12h14a7 7 0 0 1-14 0Z"/><circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/></svg>
+    Maritime Labs
+  </a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#learn">Learn</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#labs">Labs</a>
+    <a href="#quiz">Knowledge check</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#record">My record</a>
+  </nav>
+  <button class="icon-btn" type="button" data-theme-toggle>☾ Dark</button>
+</header>
+
+<main>
+<section class="hero" id="overview">
+  <div class="hero-inner">
+    <span class="eyebrow">Lab 04 · Ship systems · Navigation · OT security</span>
+    <h1>Steering <em>Gear</em></h1>
+    <p class="lead">Steer a 14-knot ship along a track with a shoal 0.3 nautical miles to starboard. Run the SOLAS swing test, lose a pump, a valve, a hose and two sensors, and find out what keeps the rudder answering when the control network is under attack.</p>
+    <div class="actions">
+      <a class="btn brass" href="#simulator">Open the simulator</a>
+      <a class="btn ghost-light" href="#learn">Start with the reading</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="grid g2">
+    <div>
+      <span class="kicker">Learning objectives</span>
+      <h2>By the end of this lab you can…</h2>
+      <ul class="objectives prose">
+        <li>Trace a rudder order from the autopilot or helm through the PLC, valves and rams to the rudder.</li>
+        <li>Explain follow-up, non-follow-up and autopilot steering, and when to use each.</li>
+        <li>Carry out and judge the SOLAS steering gear swing test.</li>
+        <li>Recognise and clear a pump failure, a hydraulic lock and an oil leak.</li>
+        <li>Catch a lying rudder feedback unit and a drifting gyro using independent instruments.</li>
+        <li>Show how attacks on the bridge network can steer a ship, and why hardwired NFU matters.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="kicker">How to work through this lab</span>
+      <h2>Five stops</h2>
+      <div class="step-cards">
+        <a href="#learn"><b>1 · Learn</b><span>The reading. Each section has a button that sets up the simulator.</span></a>
+        <a href="#simulator"><b>2 · Explore</b><span>Click any part of the steering gear or bridge to inspect it. This lab runs in real time.</span></a>
+        <a href="#labs"><b>3 · Labs</b><span>Seven guided labs. Checkpoints tick on their own.</span></a>
+        <a href="#quiz"><b>4 · Check</b><span>Twelve auto-graded questions.</span></a>
+        <a href="#record"><b>5 · Record</b><span>Your progress is saved in this browser. Print or download it.</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="learn">
+  <header>
+    <span class="kicker">Learn</span>
+    <h2>From the wheel to the rudder</h2>
+    <p class="sub">Read a section, then press its button to set up the simulator.</p>
+  </header>
+  <div class="prose">
+    <h3>1 · What the steering gear does</h3>
+    <p>A large ship's rudder needs a torque of hundreds of kilonewton-metres to turn at full speed. No helmsman can supply that, so the wheel only sends an order. Hydraulic <strong>power units</strong> (an electric motor and a pump) push oil into <strong>rams</strong>. The rams turn a <strong>tiller</strong> on the rudder stock. In the drawing you look down on the steering gear room, with the bow at the top.</p>
+    <button class="btn primary sm" type="button" data-try="fu">Try it: inspect the rudder stock →</button>
+
+    <h3>2 · Three ways to give an order</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Mode</th><th>How it works</th><th>In this lab</th></tr></thead>
+      <tbody>
+        <tr><td><b>AUTO</b></td><td>The autopilot compares heading with the set course and orders rudder.</td><td>AP-1 writes the order to the PLC over the bridge network.</td></tr>
+        <tr><td><b>Follow-up (FU)</b></td><td>The helm sets an angle. A feedback unit tells the PLC when the rudder has reached it.</td><td>The helm encoder also writes over the network.</td></tr>
+        <tr><td><b>Non-follow-up (NFU)</b></td><td>Hold a lever to port or starboard and the rudder moves until you let go. No feedback.</td><td>Hardwired to the valve solenoids, around the PLC.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The autopilot is a PID controller. It turns heading error into rudder, damps it with the rate of turn, and learns the <strong>weather helm</strong>, the standing rudder needed to hold course against wind, with its integral term.</p>
+    <button class="btn primary sm" type="button" data-try="autopilot">Try it: watch the autopilot →</button>
+
+    <h3>3 · The SOLAS swing test</h3>
+    <p>SOLAS chapter II-1, regulation 29, requires the main steering gear to put the rudder from 35° on one side to 30° on the other in no more than 28 seconds, at the deepest seagoing draught and full ahead service speed, with any one power unit. It is proved on sea trials and checked in drills. Steering gear is tested within 12 hours before departure, and emergency steering is drilled every three months.</p>
+    <button class="btn primary sm" type="button" data-try="solas">Try it: look at a power unit →</button>
+
+    <h3>4 · Redundancy and single failures</h3>
+    <p>There are two power units, two hydraulic systems, two tanks and two feedback units. If the running pump fails, the PLC starts the other. If a tank runs low, the PLC isolates that system so the leak cannot take the other one with it. Tankers of 10,000 GT and over must regain steering within 45 seconds after any single failure in the hydraulic system. A stuck directional valve can lock the rams with the pump running: a <strong>hydraulic lock</strong>, which must raise an alarm on the bridge.</p>
+    <button class="btn primary sm" type="button" data-try="redundancy">Try it: read the protection rungs →</button>
+
+    <h3>5 · Instruments that can lie</h3>
+    <p>The PLC only knows where the rudder is from its feedback unit. If that slips on its linkage, the rudder stops in the wrong place and every screen fed by the PLC agrees with the error. The <strong>rudder angle indicator</strong> has its own transmitter, so it shows the truth. In the same way the autopilot trusts the gyro, and the <strong>heading monitor</strong> compares the gyro with the magnetic compass.</p>
+    <div class="callout"><strong>Rule of thumb:</strong> when a control loop looks happy but the ship is doing something else, look at an instrument the loop does not use.</div>
+    <button class="btn primary sm" type="button" data-try="sensors">Try it: inspect the rudder angle indicator →</button>
+
+    <h3>6 · The bridge network</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Level</th><th>On this ship</th></tr></thead>
+      <tbody>
+        <tr><td>4–5 · Business and shore</td><td>Officers' PCs, crew Wi-Fi, VSAT link to the office and the makers</td></tr>
+        <tr><td>3.5 · DMZ</td><td>Firewall and vendor jump host</td></tr>
+        <tr><td>2 · Supervisory</td><td>Bridge HMI (192.168.40.20), autopilot AP-1, NMEA gateway, ECDIS</td></tr>
+        <tr><td>1 · Control</td><td>Steering gear PLC SGC-1 (192.168.40.10)</td></tr>
+        <tr><td>0 · Process</td><td>Power units, valves, rams, feedback units, gyro, magnetic compass</td></tr>
+      </tbody>
+    </table></div>
+    <p>Modbus/TCP and NMEA 0183 have no authentication. IACS UR E26 and E27 require ship networks to be segmented and onboard systems to be hardened, and IMO MSC.428(98) puts cyber risk into the safety management system. A hardwired NFU path is a safety measure that also works as a cyber defense.</p>
+    <button class="btn primary sm" type="button" data-try="cyber">Try it: go to the attack lab →</button>
+  </div>
+</section>
+
+<section class="section wide" id="simulator">
+  <header>
+    <span class="kicker">Simulator</span>
+    <h2>Steering gear room and bridge</h2>
+    <p class="sub">Left: the steering gear room seen from above, with the bow at the top. Right: the bridge instruments and the chart. The HMI readouts show what reaches the bridge HMI from the PLC, and they can differ from the truth.</p>
+  </header>
+
+  <div class="simbar panel no-print">
+    <div class="simbar-group">
+      <span class="lbl">Speed</span>
+      <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+        <button type="button" data-speed="0">Pause</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="labelsToggle" checked> Show tag labels</label>
+    <button class="btn sm" type="button" id="resetSim">Reset ship</button>
+    <div class="clock"><span class="lbl">Ship time</span> <b id="simClock" class="mono">14:00:00</b></div>
+  </div>
+
+  <div class="panel scene-panel">
+    <div class="scene-scroll"><svg id="scene" class="plant" viewBox="0 0 1200 520" role="img" aria-label="Left: plan view of the steering gear room with two hydraulic power units and tanks, directional and isolation valves, two rams, the tiller and rudder stock, feedback units and the rudder. Right: the bridge with a chart showing the track and a shoal, a gyro heading repeater, a rudder angle indicator, the steering PLC, autopilot, gyro, magnetic compass and alarm panel."></svg></div>
+    <p class="scene-hint">Swipe sideways to see the whole drawing. Tap any device to inspect it.</p>
+    <div id="statusMsg" class="status" aria-live="polite"></div>
+  </div>
+
+  <div class="panel operator" style="margin-top:16px">
+    <h4>Operator station · steering stand</h4>
+    <div class="op-grid">
+      <div class="op-col">
+        <span class="lbl">Steering mode selector</span>
+        <div class="seg" id="modeSeg" role="group" aria-label="Steering mode"><button type="button" data-v="AUTO">AUTO</button><button type="button" data-v="FU">FOLLOW-UP</button><button type="button" data-v="NFU">NFU</button></div>
+        <label class="field">Helm order, follow-up <b><span id="helmVal">0.0°</span></b>
+          <input type="range" id="helm" min="-35" max="35" step="1" value="0"></label>
+        <span class="lbl">NFU tiller (hold)</span>
+        <div class="pb-row"><button class="btn hold" type="button" id="nfuP">◀ PORT</button><button class="btn hold" type="button" id="nfuS">STBD ▶</button></div>
+        <label class="field">Ship speed <b><span id="spdVal">14</span> kn</b>
+          <input type="range" id="spd" min="0" max="20" step="1" value="14"></label>
+      </div>
+      <div class="op-col">
+        <div class="grid g2" style="gap:8px">
+          <label class="field">Course to steer (°)<input type="number" id="course" min="0" max="359" step="1"></label>
+          <label class="field">AP rudder limit (°)<input type="number" id="rudLim" min="5" max="35" step="1"></label>
+        </div>
+        <span class="lbl">Autopilot heading source</span>
+        <div class="seg" id="hdgSrc" role="group" aria-label="Autopilot heading source"><button type="button" data-v="GYRO">GYRO</button><button type="button" data-v="MAG">MAG</button></div>
+        <span class="lbl">Follow-up feedback unit</span>
+        <div class="seg" id="fbSel" role="group" aria-label="Follow-up feedback unit"><button type="button" data-v="FB-1">FB-1</button><button type="button" data-v="FB-2">FB-2</button></div>
+        <button class="btn sm primary" type="button" id="swingTest">Run SOLAS swing test</button>
+        <p id="swingResult" class="small muted" style="margin:0"></p>
+      </div>
+      <div class="op-col">
+        <span class="lbl">Power units (hardwired)</span>
+        <div class="row wrap" style="margin:0"><button class="btn sm" type="button" id="hpu1">HPU-1</button><button class="btn sm" type="button" id="hpu2">HPU-2</button></div>
+        <span class="lbl">Isolation valves (in the steering gear room)</span>
+        <div class="row wrap" style="margin:0"><button class="btn sm" type="button" id="iso1">System 1</button><button class="btn sm" type="button" id="iso2">System 2</button></div>
+        <label class="check"><input type="checkbox" id="stbyAuto" checked> Standby pump auto-start (STBY_AUTO)</label>
+        <label class="check"><input type="checkbox" id="isoAuto" checked> Low-oil auto-isolation (ISO_AUTO)</label>
+        <button class="btn sm" type="button" id="topUp">Top up hydraulic tank T-1</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="panel">
+      <h4>Bridge HMI <span id="hmiComm" class="pill ok"><span class="dot"></span>PLC link OK</span></h4>
+      <div class="readouts" id="hmiStrip"></div>
+    </div>
+    <div class="panel">
+      <h4>Outcomes · what really happened</h4>
+      <div class="readouts" id="outcomes"></div>
+    </div>
+    <div class="panel" id="inspector" aria-live="polite">
+      <h4>Inspector</h4>
+      <p class="muted">Click a device in the drawing.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px" id="consoleTabs"></div>
+</section>
+
+<section class="section" id="labs">
+  <header>
+    <span class="kicker">Labs</span>
+    <h2>Guided exercises</h2>
+    <p class="sub">Checkpoints tick on their own when the simulator sees the task done. Notes are saved with your record. Reset the ship between labs if it has gone aground.</p>
+  </header>
+
+  <div class="lab">
+    <h3>Lab 1 · Autopilot</h3>
+    <ol>
+      <li>Watch the autopilot hold 070° for 30 s. Note the standing rudder angle: that is the weather helm.</li>
+      <li>Set the course to 040° (to port, away from the shoal). Watch the rudder limit, the rate of turn and the overshoot on the trends.</li>
+    </ol>
+    <div class="checkpoint" data-check="c1a"><span class="tick">✓</span>Autopilot held course within 2° for 30 s</div>
+    <div class="checkpoint" data-check="c1b"><span class="tick">✓</span>Changed course by 20° or more with the autopilot</div>
+    <textarea data-note="L1" placeholder="Why does the autopilot hold a few degrees of starboard rudder on a steady course?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 2 · SOLAS swing test</h3>
+    <ol>
+      <li>With only HPU-1 running, press <em>Run SOLAS swing test</em>. The rudder goes to 35° port, then the clock runs until it reaches 30° starboard.</li>
+      <li>Start HPU-2 as well and run the test again. Then go back to AUTO.</li>
+    </ol>
+    <div class="checkpoint" data-check="c2a"><span class="tick">✓</span>SOLAS swing test passed on one power unit</div>
+    <div class="checkpoint" data-check="c2b"><span class="tick">✓</span>Swing test run with both power units</div>
+    <textarea data-note="L2" placeholder="Why is the test done at full speed? When would you run both pumps at sea?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 3 · Pump failure and hydraulic lock</h3>
+    <ol>
+      <li>Inject <em>HPU-1 motor overload trip</em>. Watch the alarm panel and the standby start rung.</li>
+      <li>Clear it, stop HPU-2 and start HPU-1. Inject <em>Directional valve DV-1 spool stuck</em> and change course. When HYD-LOCK sounds, get the rudder moving again.</li>
+    </ol>
+    <div class="checkpoint" data-check="c3a"><span class="tick">✓</span>Standby power unit started automatically</div>
+    <div class="checkpoint" data-check="c3b"><span class="tick">✓</span>Hydraulic lock alarmed and cleared</div>
+    <textarea data-note="L3" placeholder="Why did starting HPU-2 alone not cure the lock? What did?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 4 · Two lying sensors</h3>
+    <ol>
+      <li>Switch to FOLLOW-UP with the helm at midships. Inject <em>Feedback unit FB-1 reads 6° to port</em>. Compare the HMI rudder angle with the rudder angle indicator and the drawing. Then switch to FB-2.</li>
+      <li>Back in AUTO, inject <em>Gyro compass drift</em>. When the heading monitor alarms, steer on the magnetic compass.</li>
+    </ol>
+    <div class="checkpoint" data-check="c4a"><span class="tick">✓</span>Rudder sat 5° or more away from the order while FB-1 said all was well</div>
+    <div class="checkpoint" data-check="c4b"><span class="tick">✓</span>Switched follow-up feedback to FB-2</div>
+    <div class="checkpoint" data-check="c4c"><span class="tick">✓</span>Heading monitor alarm, then autopilot switched to the magnetic compass</div>
+    <textarea data-note="L4" placeholder="Which instruments told the truth in each case, and why?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 5 · Oil leak</h3>
+    <ol>
+      <li>Inject <em>Hydraulic oil leak in system 1</em>. Watch tank T-1, LAL-1 and what the PLC does at the low-level point.</li>
+      <li>Reset, turn ISO_AUTO off and repeat. What happens to the rudder rate when the tank runs dry?</li>
+    </ol>
+    <div class="checkpoint" data-check="c5a"><span class="tick">✓</span>Low oil alarm LAL-1 raised</div>
+    <div class="checkpoint" data-check="c5b"><span class="tick">✓</span>System 1 isolated automatically and steering kept on system 2</div>
+    <textarea data-note="L5" placeholder="Why does a ship need two separate tanks and isolation valves?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 6 · Attack, defend, recover</h3>
+    <ol>
+      <li>With no defenses, choose the compromised bridge HMI as the foothold and launch <em>Hard over to starboard</em>. Watch the chart. Before the ship reaches the shoal, switch to NFU and steer back.</li>
+      <li>Restore SGC-1, enable defenses and try each attack from each foothold. Which defenses help against a foothold inside the bridge network?</li>
+    </ol>
+    <div class="checkpoint" data-check="c6a"><span class="tick">✓</span>An attack was accepted</div>
+    <div class="checkpoint" data-check="c6b"><span class="tick">✓</span>An attack was blocked by a defense</div>
+    <div class="checkpoint" data-check="c6c"><span class="tick">✓</span>SGC-1 restored from backup</div>
+    <div class="checkpoint" data-check="c6d"><span class="tick">✓</span>Took back the rudder with hardwired NFU during an attack</div>
+    <textarea data-note="L6" placeholder="Why could no network defense stop the hard-over from the compromised HMI? What did?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 7 · Mystery fault</h3>
+    <ol>
+      <li>Reset the ship. Press <em>Inject mystery fault</em>.</li>
+      <li>Change course, swap pumps and feedback units, compare compasses and watch the trends. Submit your diagnosis.</li>
+    </ol>
+    <div class="checkpoint" data-check="c7a"><span class="tick">✓</span>Mystery fault diagnosed correctly</div>
+    <textarea data-note="L7" placeholder="What evidence pointed you to the answer?"></textarea>
+  </div>
+</section>
+
+<section class="section" id="quiz">
+  <header><span class="kicker">Knowledge check</span><h2>Check your understanding</h2><p class="sub">A score of 80% or more ticks the knowledge-check box in your record.</p></header>
+  <div id="quizBox" class="prose"></div>
+</section>
+
+<section class="section" id="glossary">
+  <header><span class="kicker">Glossary</span><h2>Terms</h2><p class="sub">Click a card to flip it.</p></header>
+  <div id="glossaryGrid" class="flip-grid"></div>
+</section>
+
+<section class="section" id="record">
+  <header><span class="kicker">My record</span><h2>Lab record</h2><p class="sub">Saved automatically in this browser. Download a copy to move between computers, or print it to hand in.</p></header>
+  <div id="recordBox"></div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="inner">
+    <span>Maritime Labs · <a href="./">All labs</a> · <a href="https://clarkngo.github.io/maritime/">Maritime hub</a></span>
+    <span>A teaching simulator. Rudder rates, ship response and limits are illustrative, not maker or class guidance.</span>
+  </div>
+</footer>
+
+<script src="assets/labs.js"></script>
+<script src="assets/console.js"></script>
+<script src="assets/steering.js"></script>
+</body>
+</html>

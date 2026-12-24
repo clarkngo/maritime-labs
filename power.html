@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power Management &amp; Generator Sync Lab — Maritime Labs</title>
+<meta name="description" content="Interactive simulator of a ship's power plant: three diesel generators, a synchroscope, manual and automatic synchronising, droop load sharing, preferential trips, heavy-consumer starts, blackout recovery and an Aurora-style out-of-phase attack.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/labs.css">
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<a class="skip" href="#simulator">Skip to simulator</a>
+
+<header class="topnav">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M8 6h8M5 12h14a7 7 0 0 1-14 0Z"/><circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/></svg>
+    Maritime Labs
+  </a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#learn">Learn</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#labs">Labs</a>
+    <a href="#quiz">Knowledge check</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#record">My record</a>
+  </nav>
+  <button class="icon-btn" type="button" data-theme-toggle>☾ Dark</button>
+</header>
+
+<main>
+<section class="hero" id="overview">
+  <div class="hero-inner">
+    <span class="eyebrow">Lab 05 · Electrical · Marine engineering · OT security</span>
+    <h1>Power Management &amp; <em>Generator Sync</em></h1>
+    <p class="lead">Run a ship's main switchboard. Bring a generator onto the busbar with a synchroscope, share load, start a 1200 kW bow thruster, ride out an overload and a blackout, and stop an attacker from slamming a breaker shut out of phase.</p>
+    <div class="actions">
+      <a class="btn brass" href="#simulator">Open the simulator</a>
+      <a class="btn ghost-light" href="#learn">Start with the reading</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="grid g2">
+    <div>
+      <span class="kicker">Learning objectives</span>
+      <h2>By the end of this lab you can…</h2>
+      <ul class="objectives prose">
+        <li>Synchronise a generator to a live busbar by hand and explain each condition.</li>
+        <li>Explain droop and how a power management system shares load.</li>
+        <li>Describe standby starts, heavy-consumer requests and preferential trips.</li>
+        <li>Recover from a blackout and explain the SOLAS 45-second requirement.</li>
+        <li>Recognise reverse power, load hogging and an out-of-phase close.</li>
+        <li>Show how network attacks can black out a ship or wreck a generator, and which defenses stop them.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="kicker">How to work through this lab</span>
+      <h2>Five stops</h2>
+      <div class="step-cards">
+        <a href="#learn"><b>1 · Learn</b><span>The reading. Each section has a button that sets up the simulator.</span></a>
+        <a href="#simulator"><b>2 · Explore</b><span>Click any generator, breaker or meter to inspect it. This lab runs in real time.</span></a>
+        <a href="#labs"><b>3 · Labs</b><span>Six guided labs. Checkpoints tick on their own.</span></a>
+        <a href="#quiz"><b>4 · Check</b><span>Twelve auto-graded questions.</span></a>
+        <a href="#record"><b>5 · Record</b><span>Your progress is saved in this browser. Print or download it.</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="learn">
+  <header>
+    <span class="kicker">Learn</span>
+    <h2>Keeping the lights on at sea</h2>
+    <p class="sub">Read a section, then press its button to set up the simulator.</p>
+  </header>
+  <div class="prose">
+    <h3>1 · A power station that floats</h3>
+    <p>A ship makes its own electricity. Here three 1000 kW diesel generators feed a 440 V, 60 Hz main switchboard. Two normally run and the third waits on standby. Everything depends on the busbar: steering, pumps, fans, lighting, reefers and the bow thruster. Losing it is a <strong>blackout</strong>.</p>
+    <button class="btn primary sm" type="button" data-try="gens">Try it: inspect a generator →</button>
+
+    <h3>2 · Synchronising</h3>
+    <p>Before a generator can join a live busbar, its voltage, frequency and phase must match the bus. The <strong>synchroscope</strong> shows the phase difference. When the incoming machine runs a little faster, the pointer turns slowly clockwise. The engineer closes the breaker just before 12 o'clock. The dark-lamp method gives a backup: lamps across the open breaker go dark when the two are in phase.</p>
+    <div class="callout"><strong>Why so careful?</strong> Closing 120° out of phase is like ramming two spinning flywheels together. The current surge and torque can shear couplings and burn windings. In the 2007 Aurora test, repeated out-of-phase breaker commands sent over a network destroyed a large diesel generator.</div>
+    <button class="btn primary sm" type="button" data-try="sync">Try it: watch the synchroscope in MANUAL →</button>
+
+    <h3>3 · Sharing the load</h3>
+    <p>Each governor has 4 % <strong>droop</strong>: as its load rises its speed falls slightly. All machines on the bus turn at the same frequency, so with matching settings they each take the same share. The PMS trims the speed settings to keep 60 Hz and an even split. In MANUAL you do it yourself with the raise and lower buttons.</p>
+    <button class="btn primary sm" type="button" data-try="share">Try it: open the trends →</button>
+
+    <h3>4 · What the power management system does</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Function</th><th>In this lab</th></tr></thead>
+      <tbody>
+        <tr><td>Standby start</td><td>Load above STBY_SP (85 %) for 5 s starts and synchronises the next generator.</td></tr>
+        <tr><td>Heavy consumer request</td><td>The 1200 kW bow thruster may only start if load stays at or below 85 % of online capacity afterwards.</td></tr>
+        <tr><td>Preferential trips</td><td>A generator above PT_SP (100 %) for 3 s sheds the galley and A/C, then the reefers.</td></tr>
+        <tr><td>Blackout recovery</td><td>Closes a running generator onto the dead bus, or starts the standby. SOLAS expects power back within 45 s.</td></tr>
+        <tr><td>Protection</td><td>Reverse power (32), overcurrent and under-frequency (81) trips.</td></tr>
+      </tbody>
+    </table></div>
+    <button class="btn primary sm" type="button" data-try="pms">Try it: read the PMS ladder →</button>
+
+    <h3>5 · Protection that does not trust software</h3>
+    <p>The PMS has a sync check in its program, but a program can be changed. A <strong>sync-check relay</strong> (ANSI device 25) wired into the breaker's closing circuit checks phase, frequency and voltage on its own. No command, from anyone, can close the breaker outside its window.</p>
+    <button class="btn primary sm" type="button" data-try="protect">Try it: inspect relay 25 →</button>
+
+    <h3>6 · The engine-room network</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Level</th><th>On this ship</th></tr></thead>
+      <tbody>
+        <tr><td>4–5 · Business and shore</td><td>Officers' PCs, crew Wi-Fi, VSAT link</td></tr>
+        <tr><td>3.5 · DMZ</td><td>Firewall and vendor jump host</td></tr>
+        <tr><td>2 · Supervisory</td><td>Switchboard HMI (192.168.50.20), alarm and monitoring, engineering workstation</td></tr>
+        <tr><td>1 · Control</td><td>Power management PLC PMS-1 (192.168.50.10)</td></tr>
+        <tr><td>0 · Process</td><td>Engines, alternators, breakers, feeders, relays</td></tr>
+      </tbody>
+    </table></div>
+    <p>Breaker commands over Modbus/TCP need no password. Select-before-operate with a local confirmation, segmentation, allowlists and hardwired protection relays each close a different door.</p>
+    <button class="btn primary sm" type="button" data-try="cyber">Try it: go to the attack lab →</button>
+  </div>
+</section>
+
+<section class="section wide" id="simulator">
+  <header>
+    <span class="kicker">Simulator</span>
+    <h2>Generators, switchboard and synchronising panel</h2>
+    <p class="sub">Click any generator, breaker, load or meter to inspect it. The HMI readouts show what reaches the switchboard HMI, and they can differ from the truth.</p>
+  </header>
+
+  <div class="simbar panel no-print">
+    <div class="simbar-group">
+      <span class="lbl">Speed</span>
+      <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+        <button type="button" data-speed="0">Pause</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="labelsToggle" checked> Show tag labels</label>
+    <button class="btn sm" type="button" id="resetSim">Reset plant</button>
+    <div class="clock"><span class="lbl">Ship time</span> <b id="simClock" class="mono">09:00:00</b></div>
+  </div>
+
+  <div class="panel scene-panel">
+    <div class="scene-scroll"><svg id="scene" class="plant" viewBox="0 0 1200 520" role="img" aria-label="Three diesel generators with breakers feeding the main switchboard busbar. Below the busbar: essential load, galley and A/C, reefer group and the bow thruster. On the right: a synchroscope, synchronising lamps, the PMS PLC, the switchboard HMI and a hardwired sync-check relay."></svg></div>
+    <p class="scene-hint">Swipe sideways to see the whole drawing. Tap any device to inspect it.</p>
+    <div id="statusMsg" class="status" aria-live="polite"></div>
+  </div>
+
+  <div class="panel operator" style="margin-top:16px">
+    <h4>Operator station · main switchboard</h4>
+    <div class="op-grid">
+      <div class="op-col">
+        <span class="lbl">Generators: engine · breaker · speed · auto-sync</span>
+        <div id="genRows"></div>
+      </div>
+      <div class="op-col">
+        <span class="lbl">PMS mode</span>
+        <div class="seg" id="pmsMode" role="group" aria-label="PMS mode"><button type="button" data-v="AUTO">AUTO</button><button type="button" data-v="MANUAL">MANUAL</button></div>
+        <span class="lbl">Synchroscope shows</span>
+        <div class="seg" id="syncSel" role="group" aria-label="Synchroscope generator"><button type="button" data-v="1">DG-1</button><button type="button" data-v="2">DG-2</button><button type="button" data-v="3">DG-3</button></div>
+        <label class="field">Essential load (ship's demand) <b><span id="baseVal">700</span> kW</b>
+          <input type="range" id="base" min="300" max="1900" step="50" value="700"></label>
+        <div class="row wrap" style="margin:0"><button class="btn sm primary" type="button" id="btReq">Request bow thruster</button><button class="btn sm" type="button" id="ptReset">Reset preferential trips</button></div>
+      </div>
+      <div class="op-col">
+        <div class="grid g2" style="gap:8px">
+          <label class="field">Sync window SYNC_WIN (°)<input type="number" id="syncWin" min="5" max="20" step="1"></label>
+          <label class="field">Standby start STBY_SP (%)<input type="number" id="stbySp" min="60" max="95" step="5"></label>
+          <label class="field">Pref. trip PT_SP (%)<input type="number" id="ptSp" min="90" max="110" step="5"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="stbyAuto" checked> Standby generator auto-start (STBY_AUTO)</label>
+        <label class="check"><input type="checkbox" id="ptAuto" checked> Preferential tripping (PT_AUTO)</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="panel">
+      <h4>Switchboard HMI <span id="hmiComm" class="pill ok"><span class="dot"></span>PLC link OK</span></h4>
+      <div class="readouts" id="hmiStrip"></div>
+    </div>
+    <div class="panel">
+      <h4>Outcomes · what really happened</h4>
+      <div class="readouts" id="outcomes"></div>
+    </div>
+    <div class="panel" id="inspector" aria-live="polite">
+      <h4>Inspector</h4>
+      <p class="muted">Click a device in the drawing.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px" id="consoleTabs"></div>
+</section>
+
+<section class="section" id="labs">
+  <header>
+    <span class="kicker">Labs</span>
+    <h2>Guided exercises</h2>
+    <p class="sub">Checkpoints tick on their own when the simulator sees the task done. Notes are saved with your record.</p>
+  </header>
+
+  <div class="lab">
+    <h3>Lab 1 · Synchronise by hand</h3>
+    <ol>
+      <li>Set the PMS to MANUAL. Start DG-3 and select it on the synchroscope.</li>
+      <li>Use − and + until the pointer turns slowly clockwise. Close CB-3 just before 12 o'clock.</li>
+      <li>Share the load: raise DG-3 and lower DG-1 and DG-2 until all three carry about the same kW at 60 Hz, and hold it for 20 s.</li>
+    </ol>
+    <div class="checkpoint" data-check="c1a"><span class="tick">✓</span>Synchronised a generator by hand within 10°</div>
+    <div class="checkpoint" data-check="c1b"><span class="tick">✓</span>Shared load evenly by hand for 20 s at 60 Hz</div>
+    <textarea data-note="L1" placeholder="Why close with the incoming generator slightly fast rather than slightly slow?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 2 · Let the PMS do it</h3>
+    <ol>
+      <li>Reset, then press Auto-sync for DG-3. Watch the PMS adjust its speed and close the breaker.</li>
+      <li>Reset again and request the bow thruster. Watch the PMS start and connect a generator before it lets the thruster run.</li>
+    </ol>
+    <div class="checkpoint" data-check="c2a"><span class="tick">✓</span>PMS auto-synchronised and connected a generator</div>
+    <div class="checkpoint" data-check="c2b"><span class="tick">✓</span>Bow thruster started after the PMS added a generator</div>
+    <textarea data-note="L2" placeholder="What would happen if the thruster started first?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 3 · Overload and blackout</h3>
+    <ol>
+      <li>Inject <em>DG-3 fails to start</em> and raise the essential load to 1900 kW. Watch the standby start fail and the preferential trips act.</li>
+      <li>Clear the fault and reset. Open CB-1 and CB-2 from the HMI. How long until the PMS restores power?</li>
+    </ol>
+    <div class="checkpoint" data-check="c3a"><span class="tick">✓</span>Preferential trip shed non-essential load</div>
+    <div class="checkpoint" data-check="c3b"><span class="tick">✓</span>Power restored within 45 s after a blackout</div>
+    <textarea data-note="L3" placeholder="Which loads would you shed first on a real ship, and why?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 4 · Protection</h3>
+    <ol>
+      <li>Inject <em>DG-2 fuel rack stuck at zero</em>. Watch DG-2's kW go negative and the reverse power relay act.</li>
+      <li>Reset. Inject <em>Sync-check function failed</em>, set MANUAL, start DG-3 and close CB-3 when the synchroscope is near 6 o'clock.</li>
+    </ol>
+    <div class="checkpoint" data-check="c4a"><span class="tick">✓</span>Reverse power trip on a generator</div>
+    <div class="checkpoint" data-check="c4b"><span class="tick">✓</span>Saw an out-of-phase close</div>
+    <textarea data-note="L4" placeholder="What damage does an out-of-phase close do? Why is a hidden sync-check failure dangerous?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 5 · Attack, defend, recover</h3>
+    <ol>
+      <li>With no defenses, launch <em>Open all generator breakers</em>. Does the PMS recover? Then launch <em>Overload the plant</em>.</li>
+      <li>Reset. From the vendor session, launch <em>Out-of-phase close</em> and watch DG-3. Reset, fit the hardwired sync-check relay and try again with a malicious program loaded.</li>
+      <li>Restore PMS-1 and try other defenses from each foothold.</li>
+    </ol>
+    <div class="checkpoint" data-check="c5a"><span class="tick">✓</span>An attack was accepted</div>
+    <div class="checkpoint" data-check="c5b"><span class="tick">✓</span>An attack was blocked by a defense</div>
+    <div class="checkpoint" data-check="c5c"><span class="tick">✓</span>PMS-1 restored from backup</div>
+    <div class="checkpoint" data-check="c5d"><span class="tick">✓</span>The hardwired sync-check relay stopped an attacker’s out-of-phase close</div>
+    <textarea data-note="L5" placeholder="Which defense matched which attack? Why does relay 25 still work when the PLC is compromised?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 6 · Mystery fault</h3>
+    <ol>
+      <li>Reset the plant and press <em>Inject mystery fault</em>.</li>
+      <li>Synchronise generators, change load, request the thruster and watch the trends. Submit your diagnosis.</li>
+    </ol>
+    <div class="checkpoint" data-check="c6a"><span class="tick">✓</span>Mystery fault diagnosed correctly</div>
+    <textarea data-note="L6" placeholder="What evidence pointed you to the answer?"></textarea>
+  </div>
+</section>
+
+<section class="section" id="quiz">
+  <header><span class="kicker">Knowledge check</span><h2>Check your understanding</h2><p class="sub">A score of 80% or more ticks the knowledge-check box in your record.</p></header>
+  <div id="quizBox" class="prose"></div>
+</section>
+
+<section class="section" id="glossary">
+  <header><span class="kicker">Glossary</span><h2>Terms</h2><p class="sub">Click a card to flip it.</p></header>
+  <div id="glossaryGrid" class="flip-grid"></div>
+</section>
+
+<section class="section" id="record">
+  <header><span class="kicker">My record</span><h2>Lab record</h2><p class="sub">Saved automatically in this browser. Download a copy to move between computers, or print it to hand in.</p></header>
+  <div id="recordBox"></div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="inner">
+    <span>Maritime Labs · <a href="./">All labs</a> · <a href="https://clarkngo.github.io/maritime/">Maritime hub</a></span>
+    <span>A teaching simulator. Ratings, droop and limits are illustrative, not maker or class guidance.</span>
+  </div>
+</footer>
+
+<script src="assets/labs.js"></script>
+<script src="assets/console.js"></script>
+<script src="assets/power.js"></script>
+</body>
+</html>

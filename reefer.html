@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reefer Container Monitoring Lab — Maritime Labs</title>
+<meta name="description" content="Interactive simulator of a refrigerated container and a ship's reefer monitoring system: the refrigeration cycle, supply and return air control, defrost, fresh-air ventilation, faults, and attacks on remote container management.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/labs.css">
+<link rel="stylesheet" href="assets/console.css">
+</head>
+<body>
+<a class="skip" href="#simulator">Skip to simulator</a>
+
+<header class="topnav">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M8 6h8M5 12h14a7 7 0 0 1-14 0Z"/><circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/></svg>
+    Maritime Labs
+  </a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#learn">Learn</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#labs">Labs</a>
+    <a href="#quiz">Knowledge check</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#record">My record</a>
+  </nav>
+  <button class="icon-btn" type="button" data-theme-toggle>☾ Dark</button>
+</header>
+
+<main>
+<section class="hero" id="overview">
+  <div class="hero-inner">
+    <span class="eyebrow">Lab 06 · Refrigeration · Cargo care · OT security</span>
+    <h1>Reefer Container <em>Monitoring</em></h1>
+    <p class="lead">Carry a box of bananas across the ocean without ruining it. Watch the refrigeration cycle, run defrost, tune ventilation, chase faults from the monitoring system, and see what happens when someone changes every setpoint on board from shore.</p>
+    <div class="actions">
+      <a class="btn brass" href="#simulator">Open the simulator</a>
+      <a class="btn ghost-light" href="#learn">Start with the reading</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="grid g2">
+    <div>
+      <span class="kicker">Learning objectives</span>
+      <h2>By the end of this lab you can…</h2>
+      <ul class="objectives prose">
+        <li>Trace heat through the refrigeration cycle: evaporator, compressor, condenser, expansion valve.</li>
+        <li>Explain supply air and return air control, and which cargo uses which.</li>
+        <li>Explain defrost and fresh-air ventilation and what goes wrong without them.</li>
+        <li>Diagnose condenser, refrigerant, defrost, sensor, power and door faults from the monitoring data.</li>
+        <li>Describe how a reefer monitoring system and remote container management work.</li>
+        <li>Show how remote setpoint changes, falsified logs and firmware tampering can ruin cargo, and which defenses stop them.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="kicker">How to work through this lab</span>
+      <h2>Five stops</h2>
+      <div class="step-cards">
+        <a href="#learn"><b>1 · Learn</b><span>The reading. Each section has a button that sets up the simulator.</span></a>
+        <a href="#simulator"><b>2 · Explore</b><span>Click any part of the container or the bay to inspect it. One second is one minute of voyage at 1×.</span></a>
+        <a href="#labs"><b>3 · Labs</b><span>Seven guided labs. Checkpoints tick on their own.</span></a>
+        <a href="#quiz"><b>4 · Check</b><span>Twelve auto-graded questions.</span></a>
+        <a href="#record"><b>5 · Record</b><span>Your progress is saved in this browser. Print or download it.</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="learn">
+  <header>
+    <span class="kicker">Learn</span>
+    <h2>A refrigerator the size of a truck, on deck in the sun</h2>
+    <p class="sub">Read a section, then press its button to set up the simulator.</p>
+  </header>
+  <div class="prose">
+    <h3>1 · The box</h3>
+    <p>A reefer is an insulated 40-foot container with its own refrigeration machinery at one end. Large container ships carry thousands, plugged into 440 V sockets on deck and in the holds. The cargo is worth far more than the box: fruit, meat, fish, flowers, medicines.</p>
+    <p>Cold air from the evaporator is blown under the cargo through a slotted <strong>T-bar floor</strong>, rises through the load and returns along the ceiling.</p>
+    <button class="btn primary sm" type="button" data-try="box">Try it: inspect the container →</button>
+
+    <h3>2 · Supply air, return air and pulp</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Sensor</th><th>Measures</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td>Supply air (SA)</td><td>Air leaving the evaporator, the coldest in the box</td><td>Control of <strong>chilled</strong> cargo, so nothing colder than the setpoint touches it</td></tr>
+        <tr><td>Return air (RA)</td><td>Air coming back from the cargo</td><td>Control of <strong>frozen</strong> cargo, where warming is the risk</td></tr>
+        <tr><td>USDA pulp probes</td><td>Temperature inside the fruit</td><td>Cold-treatment protocols and evidence for claims</td></tr>
+      </tbody>
+    </table></div>
+    <p>Bananas are carried at 13.3 °C. Below about 12 °C they suffer chilling injury and turn grey. Above 15 °C they start to ripen. Frozen tuna is carried at −25 °C. Vaccines must stay between 2 and 8 °C.</p>
+    <button class="btn primary sm" type="button" data-try="air">Try it: watch the air temperatures →</button>
+
+    <h3>3 · The refrigeration cycle</h3>
+    <p>Refrigerant boils in the <strong>evaporator</strong> and takes heat from the air. The <strong>compressor</strong> raises its pressure, the <strong>condenser</strong> rejects the heat to the outside air, and the <strong>expansion valve</strong> lets it back into the evaporator at low pressure. Two pressure switches protect the compressor: <strong>high pressure</strong> when the condenser cannot reject heat, and <strong>low pressure</strong> when refrigerant is lost.</p>
+    <button class="btn primary sm" type="button" data-try="cycle">Try it: inspect the compressor →</button>
+
+    <h3>4 · Defrost and fresh air</h3>
+    <p>Below 0 °C, moisture freezes on the evaporator fins. Ice blocks the air and insulates the coil, so capacity falls. Every few hours the controller stops the compressor and fans and switches on <strong>defrost heaters</strong> until the coil is above 18 °C.</p>
+    <p>Fruit is alive. It breathes in oxygen and gives off CO₂, heat and ethylene. A <strong>fresh-air vent</strong> exchanges some air with outside, keeping CO₂ below about 1 %, at the cost of extra heat to remove.</p>
+    <button class="btn primary sm" type="button" data-try="defrost">Try it: inspect the evaporator →</button>
+
+    <h3>5 · Watching thousands of boxes</h3>
+    <p>Nobody can walk past every reefer every hour. Each unit reports through a <strong>power-line modem</strong> on its supply cable (ISO 10368) or a wireless modem to the ship's <strong>reefer monitoring system (RMS)</strong>. The RMS alarms the crew and forwards data by satellite to the shipping line's <strong>remote container management</strong> portal, which can also change settings.</p>
+    <div class="callout"><strong>A double-edged link.</strong> Remote management lets the shore fix a wrong setpoint mid-ocean. The same link lets an attacker with a stolen login change every reefer on board at once. Security researchers have shown exactly this kind of exposure in real reefer management systems.</div>
+    <button class="btn primary sm" type="button" data-try="rms">Try it: inspect the RMS →</button>
+
+    <h3>6 · The reefer network</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Level</th><th>On this ship</th></tr></thead>
+      <tbody>
+        <tr><td>4–5 · Business and shore</td><td>Officers' PCs, crew Wi-Fi, VSAT link, shore RCM portal</td></tr>
+        <tr><td>2 · Supervisory</td><td>RMS server (192.168.60.20)</td></tr>
+        <tr><td>1 · Control</td><td>Reefer controllers behind power-line modems (unit 0: 192.168.60.101)</td></tr>
+        <tr><td>0 · Process</td><td>Compressor, fans, heaters, valves and sensors in each unit</td></tr>
+      </tbody>
+    </table></div>
+    <p>Defenses here: segmentation, multi-factor login on the portal, a booking lock on setpoints, signed controller firmware, an IDS, and an independent temperature logger that no network can rewrite.</p>
+    <button class="btn primary sm" type="button" data-try="cyber">Try it: go to the attack lab →</button>
+  </div>
+</section>
+
+<section class="section wide" id="simulator">
+  <header>
+    <span class="kicker">Simulator</span>
+    <h2>Reefer unit 0 and the bay it sits in</h2>
+    <p class="sub">Click any part of the container or any reefer in the bay to inspect it. The drawing shows the truth. The RMS readouts show what reaches the monitoring system, and they can differ.</p>
+  </header>
+
+  <div class="simbar panel no-print">
+    <div class="simbar-group">
+      <span class="lbl">Speed</span>
+      <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+        <button type="button" data-speed="0">Pause</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="labelsToggle" checked> Show tag labels</label>
+    <button class="btn sm" type="button" id="resetSim">Reset voyage</button>
+    <div class="clock"><span class="lbl">Ship time</span> <b id="simClock" class="mono">06:00</b></div>
+  </div>
+
+  <div class="panel scene-panel">
+    <div class="scene-scroll"><svg id="scene" class="plant" viewBox="0 0 1200 520" role="img" aria-label="Cutaway of a 40 ft reefer container with pallets of cargo, air flowing under the T-bar floor and back along the ceiling, and the refrigeration machinery: evaporator, defrost heater, compressor, expansion valve and condenser. On the right: twelve reefers in the bay coloured by status, the reefer monitoring server and the VSAT link to shore."></svg></div>
+    <p class="scene-hint">Swipe sideways to see the whole drawing. Tap any device to inspect it.</p>
+    <div id="statusMsg" class="status" aria-live="polite"></div>
+  </div>
+
+  <div class="panel operator" style="margin-top:16px">
+    <h4>Operator station · reefer unit 0 and the RMS</h4>
+    <div class="op-grid">
+      <div class="op-col">
+        <span class="lbl">Cargo in unit 0: bananas 13.3 °C · tuna −25 °C · vaccines 5 °C</span>
+        <div class="seg" id="cargoSeg" role="group" aria-label="Cargo"><button type="button" data-v="BANANA" title="Bananas, 13.3 °C">Bananas</button><button type="button" data-v="TUNA" title="Frozen tuna, −25 °C">Tuna</button><button type="button" data-v="VACCINE" title="Vaccines, 2–8 °C">Vaccines</button></div>
+        <span class="lbl">Control probe (set at the unit)</span>
+        <div class="seg" id="probeSeg" role="group" aria-label="Control probe"><button type="button" data-v="SA">Supply air</button><button type="button" data-v="RA">Return air</button></div>
+        <div class="row wrap" style="margin:0"><button class="btn sm" type="button" id="btnDefrost">Manual defrost</button><button class="btn sm" type="button" id="btnPlug">Plug in unit 0</button></div>
+      </div>
+      <div class="op-col">
+        <div class="grid g2" style="gap:8px">
+          <label class="field">Setpoint SP (°C)<input type="number" id="sp" min="-30" max="30" step="0.1"></label>
+          <label class="field">Defrost interval (h)<input type="number" id="defInt" min="3" max="24" step="1"></label>
+        </div>
+        <label class="field">Fresh-air vent <b><span id="ventVal">25</span> %</b>
+          <input type="range" id="vent" min="0" max="100" step="5" value="25"></label>
+        <button class="btn sm" type="button" id="btnResend">RMS: re-send booked setpoints to all units</button>
+      </div>
+      <div class="op-col">
+        <label class="field">Ambient air on deck <b><span id="ambVal">30</span> °C</b>
+          <input type="range" id="amb" min="-10" max="50" step="1" value="30"></label>
+        <p class="muted small" style="margin:0">Setpoint and defrost interval are sent through the RMS. Probe, defrost and the plug are done by a crew member at the unit.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="panel">
+      <h4>Reefer monitoring system <span id="hmiComm" class="pill ok"><span class="dot"></span>Link OK</span></h4>
+      <div class="readouts" id="hmiStrip"></div>
+    </div>
+    <div class="panel">
+      <h4>Outcomes · what really happened</h4>
+      <div class="readouts" id="outcomes"></div>
+    </div>
+    <div class="panel" id="inspector" aria-live="polite">
+      <h4>Inspector</h4>
+      <p class="muted">Click a device in the drawing.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px" id="consoleTabs"></div>
+</section>
+
+<section class="section" id="labs">
+  <header>
+    <span class="kicker">Labs</span>
+    <h2>Guided exercises</h2>
+    <p class="sub">Checkpoints tick on their own when the simulator sees the task done. Notes are saved with your record. Use 4× for the long waits.</p>
+  </header>
+
+  <div class="lab">
+    <h3>Lab 1 · Carry bananas</h3>
+    <ol>
+      <li>Reset. Watch supply air, return air and pulp settle at 13.3 °C. Keep the pulp within 0.5 °C for 30 minutes.</li>
+      <li>Close the vent to 0 % and watch CO₂ climb. Open it to 25 % and bring CO₂ back below 0.8 % for 20 minutes.</li>
+    </ol>
+    <div class="checkpoint" data-check="c1a"><span class="tick">✓</span>Bananas held within 0.5 °C pulp for 30 min</div>
+    <div class="checkpoint" data-check="c1b"><span class="tick">✓</span>CO₂ kept below 0.8 % with the vent open for 20 min</div>
+    <textarea data-note="L1" placeholder="Why do bananas need fresh air, and what does the vent cost?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 2 · Defrost</h3>
+    <ol>
+      <li>Load frozen tuna and run a few hours at 4×. Ice builds on the evaporator (chilled fruit barely ices up). Press Manual defrost and watch the heater, the fans and the coil.</li>
+      <li>Inject <em>Defrost heater open circuit</em> and defrost again. What happens after 45 minutes?</li>
+    </ol>
+    <div class="checkpoint" data-check="c2a"><span class="tick">✓</span>A defrost cycle completed</div>
+    <div class="checkpoint" data-check="c2b"><span class="tick">✓</span>Defrost timeout alarm on an iced evaporator</div>
+    <textarea data-note="L2" placeholder="How does ice reduce cooling capacity?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 3 · Refrigerant side</h3>
+    <ol>
+      <li>Raise the ambient to 45 °C and inject <em>Condenser fan motor failure</em>. Watch discharge pressure.</li>
+      <li>Reset and inject <em>Refrigerant leak</em>. Watch suction pressure and cooling capacity fall.</li>
+    </ol>
+    <div class="checkpoint" data-check="c3a"><span class="tick">✓</span>High-pressure switch trips seen</div>
+    <div class="checkpoint" data-check="c3b"><span class="tick">✓</span>Low-pressure lockout from a refrigerant leak</div>
+    <textarea data-note="L3" placeholder="How would you tell a condenser problem from a leak using only pressures?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 4 · A lying sensor</h3>
+    <ol>
+      <li>Inject <em>Supply air sensor reads 3 °C high</em>. Compare SA, RA and pulp. Which one disagrees with physics?</li>
+      <li>Switch control to the return air probe.</li>
+    </ol>
+    <div class="checkpoint" data-check="c4a"><span class="tick">✓</span>Probe error alarm raised</div>
+    <div class="checkpoint" data-check="c4b"><span class="tick">✓</span>Switched control to the return air probe</div>
+    <textarea data-note="L4" placeholder="What would have happened to the bananas if nobody noticed?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 5 · The silent box</h3>
+    <ol>
+      <li>Inject <em>Power cable unplugged</em>. What does the RMS show? What does the box do?</li>
+      <li>Plug it back in before the cargo is damaged.</li>
+    </ol>
+    <div class="checkpoint" data-check="c5a"><span class="tick">✓</span>RMS lost an unplugged reefer</div>
+    <div class="checkpoint" data-check="c5b"><span class="tick">✓</span>Plugged it back in before the cargo was damaged</div>
+    <textarea data-note="L5" placeholder="Why is loss of communication itself treated as an alarm?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 6 · Attack, defend, recover</h3>
+    <ol>
+      <li>From the stolen shore login, launch <em>Remote setpoint change</em>. Watch the whole bay. Then re-send the booked setpoints.</li>
+      <li>Fit the independent logger. From the compromised RMS, launch <em>Stop a reefer and hide it</em>. Compare the RMS with the logger and the drawing.</li>
+      <li>Try the multi-factor login, booking lock and signed firmware against each attack, and restore RC-0.</li>
+    </ol>
+    <div class="checkpoint" data-check="c6a"><span class="tick">✓</span>An attack was accepted</div>
+    <div class="checkpoint" data-check="c6b"><span class="tick">✓</span>An attack was blocked by a defense</div>
+    <div class="checkpoint" data-check="c6c"><span class="tick">✓</span>Controller restored or setpoints re-sent</div>
+    <div class="checkpoint" data-check="c6d"><span class="tick">✓</span>The independent logger caught what the RMS hid</div>
+    <textarea data-note="L6" placeholder="Which defense matched which attack? Who would you call first?"></textarea>
+  </div>
+
+  <div class="lab">
+    <h3>Lab 7 · Mystery fault</h3>
+    <ol>
+      <li>Reset the voyage and press <em>Inject mystery fault</em>.</li>
+      <li>Watch the RMS, the drawing, the pressures and the trends. Submit your diagnosis.</li>
+    </ol>
+    <div class="checkpoint" data-check="c7a"><span class="tick">✓</span>Mystery fault diagnosed correctly</div>
+    <textarea data-note="L7" placeholder="What evidence pointed you to the answer?"></textarea>
+  </div>
+</section>
+
+<section class="section" id="quiz">
+  <header><span class="kicker">Knowledge check</span><h2>Check your understanding</h2><p class="sub">A score of 80% or more ticks the knowledge-check box in your record.</p></header>
+  <div id="quizBox" class="prose"></div>
+</section>
+
+<section class="section" id="glossary">
+  <header><span class="kicker">Glossary</span><h2>Terms</h2><p class="sub">Click a card to flip it.</p></header>
+  <div id="glossaryGrid" class="flip-grid"></div>
+</section>
+
+<section class="section" id="record">
+  <header><span class="kicker">My record</span><h2>Lab record</h2><p class="sub">Saved automatically in this browser. Download a copy to move between computers, or print it to hand in.</p></header>
+  <div id="recordBox"></div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="inner">
+    <span>Maritime Labs · <a href="./">All labs</a> · <a href="https://clarkngo.github.io/maritime/">Maritime hub</a></span>
+    <span>A teaching simulator. Temperatures, rates and cargo limits are illustrative, not carrier, maker or shipper guidance.</span>
+  </div>
+</footer>
+
+<script src="assets/labs.js"></script>
+<script src="assets/console.js"></script>
+<script src="assets/reefer.js"></script>
+</body>
+</html>

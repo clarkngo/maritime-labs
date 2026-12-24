@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Maritime Labs — interactive ship systems simulators</title>
-<meta name="description" content="Interactive simulators for ship systems and maritime OT security: ballast control, engine cooling, steering gear, power management and more.">
+<meta name="description" content="Seven interactive simulators for ship systems and maritime OT security: ballast control, fish processing, engine cooling, steering gear, power management, reefer containers and bridge navigation.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%93%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,21 +114,26 @@
       subjects:['Processing at sea','Food safety','Machine safety','OT security'],
       desc:'The factory deck of a catcher-processor: weighing, heading and gutting, metal detection, IQF freezing and packing. Keep the HACCP checks and machine guards working, handle an ammonia leak, and survive ransomware.',
       keywords:'fish processing factory trawler catcher processor haccp metal detector freezer iqf ammonia guard interlock conveyor plc ladder modbus ransomware lot code traceability'},
-    {title:'Engine Cooling Systems', icon:'cooling', status:'soon', subjects:['Marine engineering','Ship systems'],
-      desc:'Seawater and jacket-water circuits, the central cooler and the thermostatic valve. A cutaway simulator with load and sea-temperature controls and heat-exchanger fouling faults.',
-      keywords:'engine cooling jacket water central cooler heat exchanger thermostatic sea chest'},
-    {title:'Steering Gear', icon:'steering', status:'planned', subjects:['Ship systems','OT security'],
-      desc:'Electro-hydraulic rams, follow-up and non-follow-up control, autopilot commands and rudder-angle feedback, plus failure drills.',
-      keywords:'steering rudder hydraulic autopilot solas drill'},
-    {title:'Power Management & Generator Sync', icon:'power', status:'planned', subjects:['Electrical','Ship systems','OT security'],
-      desc:'Diesel generators, synchronising, load sharing, preferential tripping and blackout recovery, all under a PMS controller.',
-      keywords:'generator synchronising load sharing blackout pms switchboard electrical'},
-    {title:'Reefer Container Monitoring', icon:'reefer', status:'planned', subjects:['Refrigeration','Cargo'],
-      desc:'The refrigeration cycle in a reefer container, with set-point control, remote monitoring and spoiled-cargo scenarios.',
-      keywords:'reefer refrigeration container cargo compressor remote monitoring'},
-    {title:'Bridge Navigation Network', icon:'nav', status:'planned', subjects:['Navigation','OT security'],
-      desc:'GNSS, AIS, ECDIS and NMEA sentences on a bridge network. Spoofing, integrity checks and cross-checking sensors.',
-      keywords:'ecdis ais gnss gps nmea spoofing bridge navigation'},
+    {title:'Engine Cooling Systems', href:'cooling.html', icon:'cooling', status:'available', isNew:true,
+      subjects:['Marine engineering','Ship systems','OT security'],
+      desc:'Seawater and jacket-water circuits, the central cooler and the thermostatic valves. Hold 85 °C in tropical water, fight fouling and leaks, and see what spoofed temperatures do to an engine.',
+      keywords:'engine cooling jacket water central cooler heat exchanger thermostatic valve sea chest pump standby slowdown shutdown plc ladder modbus'},
+    {title:'Steering Gear', href:'steering.html', icon:'steering', status:'available', isNew:true,
+      subjects:['Ship systems','Navigation','OT security'],
+      desc:'Two hydraulic power units, rudder actuators, feedback units and an autopilot. Run the SOLAS swing test, isolate a leak, steer non-follow-up, and recover from a hard-over attack.',
+      keywords:'steering gear rudder hydraulic hpu autopilot follow-up non-follow-up nfu solas swing test isolation hydraulic lock feedback gyro nmea'},
+    {title:'Power Management & Generator Sync', href:'power.html', icon:'power', status:'available', isNew:true,
+      subjects:['Electrical','Ship systems','OT security'],
+      desc:'Three diesel generators, a synchroscope and a PMS. Synchronise by hand, share load, start the bow thruster, recover from a blackout, and stop an Aurora-style out-of-phase attack.',
+      keywords:'generator synchronising synchroscope load sharing droop blackout pms switchboard preferential trip reverse power bow thruster aurora sync check relay 25 electrical'},
+    {title:'Reefer Container Monitoring', href:'reefer.html', icon:'reefer', status:'available', isNew:true,
+      subjects:['Refrigeration','Cargo','OT security'],
+      desc:'A reefer cutaway and a bay of twelve boxes on the monitoring system. Carry bananas, tuna and vaccines, run defrost and ventilation, chase refrigerant faults, and stop remote setpoint attacks.',
+      keywords:'reefer refrigeration container cargo compressor condenser evaporator defrost supply air return air usda co2 ventilation rms remote container management setpoint firmware'},
+    {title:'Bridge Navigation Network', href:'nav.html', icon:'nav', status:'available', isNew:true,
+      subjects:['Navigation','OT security'],
+      desc:'ECDIS, GNSS, gyro, AIS, radar and a track-control autopilot on an IEC 61162-450 network. Navigate a coastal passage, fix by radar when GNSS fails, and catch spoofing, AIS ghosts and ECDIS ransomware.',
+      keywords:'ecdis ais gnss gps galileo nmea 61162-450 spoofing jamming radar overlay gyro autopilot track control cpa xte bridge navigation ransomware'},
   ];
   const STATUS={available:'Open the lab →', soon:'Coming soon', planned:'Planned'};
   const subjects=['All',...[...new Set(LABS.flatMap(l=>l.subjects))].sort()];
