@@ -13,6 +13,10 @@ Interactive simulators of ship systems and maritime OT security, published with 
 | Reefer Container Monitoring | [`reefer.html`](reefer.html) | Available |
 | Bridge Navigation Network | [`nav.html`](nav.html) | Available |
 
+## Animated prototype
+
+[Seawater Pump P-101A](https://clarkngo.github.io/animation-styles/pump-blueprint/) builds the cooling lab's duty seawater pump in 3D from 195 parts, with a cutaway showing the flow through the impeller and volute, an exploded view and a blueprint mode.
+
 ## How each lab is built
 
 Each lab is one static page. There is no build step and no framework.
